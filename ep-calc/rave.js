@@ -214,7 +214,9 @@ function displaySongsByHint() {
 
             // If total so far is less than 4, get A
             if (songCounter < 4) {
-                var matchingSongsA = getSongsByTags([aTrend]).filter(entry => !matchingSongsABC.includes(entry));
+                var matchingSongsA = getSongsByTags([aTrend]).filter(entry => !matchingSongsABC.includes(entry))
+                    .filter(entry => !matchingSongsAB.includes(entry))
+                    .filter(entry => !matchingSongsAC.includes(entry));
                 if (matchingSongsA.length != 0) {
                     songCounter += matchingSongsA.length;
                     createSongHintRow("(A): " + matchingSongsA.join(", "), "trendRow" + idCounter);
