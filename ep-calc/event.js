@@ -2640,6 +2640,17 @@ var eventList = {
         "comboBonus":true,
         "addition":""
     },
+    "227": {
+        "id":227,
+        "name":"Harmony Disc 4th SESSION",
+        "characters":"Rinku,Kyoko,Yuka,Towa,Rika,Nagisa,Michiru,Weronika",
+        "type":"Raid",
+        "style":"None",
+        "parameter":"None",
+        "bonus":true,
+        "comboBonus":true,
+        "addition":""
+    },
 }
 
 /*
