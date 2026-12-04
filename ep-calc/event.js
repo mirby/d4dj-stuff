@@ -2651,6 +2651,17 @@ var eventList = {
         "comboBonus":true,
         "addition":""
     },
+    "228": {
+        "id":228,
+        "name":"Revival: Tαke Me GЯOOMY! ～Flashback～",
+        "characters":"Rika,Marika,Saori,Dalia",
+        "type":"Bingo",
+        "style":"Party",
+        "parameter":"Technical",
+        "bonus":true,
+        "comboBonus":true,
+        "addition":""
+    },
 }
 
 /*
