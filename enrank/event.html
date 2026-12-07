@@ -60,10 +60,10 @@
           <p class="text-body-secondary" id="duration"></p>
           <dl class="row info-list mb-0">
             <dt class="col-sm-4">Status</dt><dd class="col-sm-8" id="status"></dd>
-            <dt class="col-sm-4">Event Type</dt><dd class="col-sm-8" id="type"></dd>
-            <dt class="col-sm-4">Style Bonus</dt><dd class="col-sm-8" id="bonus-style"></dd>
-            <dt class="col-sm-4">Member Bonus</dt><dd class="col-sm-8" id="bonus-members"></dd>
-            <dt class="col-sm-4">Parameter Bonus</dt><dd class="col-sm-8" id="bonus-parameter"></dd>
+            <dt class="col-sm-4">Event Type</dt><dd class="col-sm-8 bonus-row" id="type"></dd>
+            <dt class="col-sm-4">Style Bonus</dt><dd class="col-sm-8 bonus-row" id="bonus-style"></dd>
+            <dt class="col-sm-4">Member Bonus</dt><dd class="col-sm-8 bonus-row" id="bonus-members"></dd>
+            <dt class="col-sm-4">Parameter Bonus</dt><dd class="col-sm-8 bonus-row" id="bonus-parameter"></dd>
             <dt class="col-sm-4">Other Details</dt><dd class="col-sm-8" id="remarks"></dd>
           </dl>
           <img class="img-fluid rounded mt-3 d-none" id="bonus-image" alt="Event bonus">
@@ -89,7 +89,10 @@
               <label class="btn btn-outline-primary" for="scale-log">Log</label>
             </div>
           </div>
-          <div id="chart-wrap"><canvas id="chart" height="320"></canvas></div>
+          <div class="table-responsive mb-3" id="chart-table-wrap">
+            <table class="table table-sm chart-table mb-0" id="chart-table"></table>
+          </div>
+          <div id="chart-wrap" class="chart-wrap"><canvas id="chart"></canvas></div>
         </div>
 
         <div class="tab-pane fade" id="tab-overall" role="tabpanel">
@@ -137,10 +140,14 @@
       text("duration", `(${durationHours(event.start_time, event.end_time)} Hours)`);
       const status = eventStatus(event.start_time, event.end_time);
       document.getElementById("status").innerHTML = `<span class="badge ${status.css}">${status.label}</span>`;
-      text("type", event.type);
-      text("bonus-style", event.bonus_style || "None");
-      text("bonus-members", event.bonus_members.length ? event.bonus_members.join(", ") : "None");
-      text("bonus-parameter", event.bonus_parameter || "None");
+      const fill = (elementId, nodes) => document.getElementById(elementId).replaceChildren(...nodes);
+      fill("type", bonusWithIcon(event.type, EVENT_TYPES, "icon"));
+      const none = () => [bonusIcon("icon_none.png", "None")];
+      fill("bonus-style", event.bonus_style ? bonusWithIcon(event.bonus_style, STYLES, "type") : none());
+      fill("bonus-parameter", event.bonus_parameter ? bonusWithIcon(event.bonus_parameter, PARAMETERS, "param") : none());
+      fill("bonus-members", event.bonus_members.length
+        ? event.bonus_members.map((name) => bonusIcon(`icon_${name.toLowerCase()}.png`, name))
+        : none());
       text("remarks", event.remarks || "-");
     };
 
@@ -167,14 +174,34 @@
       }).join("");
     };
 
+    // Scores only, one row per tier and one column per day, like the old site's chart table.
+    const renderChartTable = (days) => {
+      const head = `<thead><tr><th scope="col"></th>${days.map((day) => `<th scope="col">Day ${day.day}</th>`).join("")}</tr></thead>`;
+      const rows = tiersIn(days).map((tier) => `<tr><th scope="row">T${tier}</th>${days.map((day) => {
+        const entry = day.ranks.find((r) => r.rank === tier);
+        return `<td>${entry ? formatPoints(entry.points) : ""}</td>`;
+      }).join("")}</tr>`).join("");
+      document.getElementById("chart-table").innerHTML = `${head}<tbody>${rows}</tbody>`;
+    };
+
+    // The chart is drawn the first time its tab is shown: Chart.js cannot size itself in a hidden tab.
     let chart = null;
+    let chartDays = null;
     const renderChart = (days) => {
       if (days.length === 0) {
         document.getElementById("chart-wrap").innerHTML =
           '<p class="text-center text-body-secondary py-4">No daily rankings were recorded for this event.</p>';
         document.querySelector("#tab-graph .btn-group").classList.add("d-none");
+        document.getElementById("chart-table-wrap").classList.add("d-none");
         return;
       }
+      renderChartTable(days);
+      chartDays = days;
+    };
+
+    const drawChart = () => {
+      if (chart || !chartDays) return;
+      const days = chartDays;
       const colors = ["#dc3545", "#fd7e14", "#198754", "#0d6efd", "#6f42c1"];
       const datasets = tiersIn(days).map((tier, i) => ({
         label: `T${tier}`,
@@ -189,6 +216,7 @@
         data: { labels: days.map((day) => `Day ${day.day}`), datasets },
         options: {
           responsive: true,
+          maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
           scales: { y: { type: "linear", ticks: { callback: (value) => formatPoints(value) } } },
           plugins: {
@@ -227,7 +255,7 @@
       const buttons = document.querySelectorAll("[data-hash]");
       buttons.forEach((button) => button.addEventListener("shown.bs.tab", () => {
         history.replaceState(null, "", `#${button.dataset.hash}`);
-        if (button.dataset.hash === "graph" && chart) chart.resize();
+        if (button.dataset.hash === "graph") drawChart();
       }));
       const initial = [...buttons].find((b) => b.dataset.hash === location.hash.slice(1));
       if (initial) bootstrap.Tab.getOrCreateInstance(initial).show();

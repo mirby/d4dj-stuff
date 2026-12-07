@@ -3,10 +3,16 @@ body {
   background-color: #f2f2f2;
 }
 
+/* About the old site's width on large screens; less side padding on small ones. */
 .main {
-  max-width: 1000px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 2rem 1rem 3rem;
+  padding: 2.5rem 1.5rem 3rem;
+}
+@media (max-width: 500px) {
+  .main {
+    padding: 1.25rem 0.75rem 2rem;
+  }
 }
 
 /* Event list */
@@ -55,6 +61,21 @@ body {
 .info-list dt {
   font-weight: 600;
 }
+/* Style, member and parameter bonus icons on the Info tab */
+.bonus-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.bonus-icon {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.bonus-extra {
+  font-weight: 600;
+}
 .rank-table td .player {
   display: block;
   font-size: 0.85rem;
@@ -63,6 +84,27 @@ body {
 }
 .rank-table td .points {
   font-variant-numeric: tabular-nums;
+}
+/* Tier-by-day scores above the chart; the tier column stays put when the table scrolls sideways. */
+.chart-table {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.chart-table th[scope="row"],
+.chart-table thead th:first-child {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  border-right: 2px solid #333;
+}
+/* The chart fills this box: about 520px tall on desktop, shorter on narrow screens. */
+.chart-wrap {
+  position: relative;
+  height: clamp(260px, 45vw, 520px);
+}
+.chart-wrap:has(> p) {
+  height: auto;
 }
 .rank-images img {
   display: block;

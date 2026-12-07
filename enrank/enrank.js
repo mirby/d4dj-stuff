@@ -35,6 +35,35 @@ const eventStatus = (start, end, now = Date.now()) => {
   return { label: "Ended", css: "text-bg-secondary" };
 };
 
+// Bonus icons live in the d4dj-stuff GitHub Pages repo: type_<style>.png, param_<parameter>.png,
+// icon_<member first name>.png, icon_<event type>.png and icon_none.png.
+const ICON_BASE = "https://mirby.github.io/d4dj-stuff/icons";
+const STYLES = ["cool", "cute", "elegant", "party", "street"];
+const PARAMETERS = ["heart", "physical", "technical"];
+// Event types with an icon; others (Growth, Rave) show as text until their icons are added.
+const EVENT_TYPES = ["bingo", "medley", "poker", "raid", "slots"];
+
+// An <img> for one bonus value; if the file is missing it turns back into the plain label.
+const bonusIcon = (file, label) => {
+  const img = document.createElement("img");
+  img.className = "bonus-icon";
+  img.src = `${ICON_BASE}/${file}`;
+  img.alt = label;
+  img.title = label;
+  img.addEventListener("error", () => img.replaceWith(document.createTextNode(label)), { once: true });
+  return img;
+};
+
+// "Cool" -> Cool icon; "Cool +20%" -> Cool icon then "+20%"; unknown values stay as text.
+const bonusWithIcon = (value, known, prefix) => {
+  const match = /^(\S+)\s*(.*)$/.exec(value);
+  const key = match && match[1].toLowerCase();
+  if (!key || !known.includes(key)) return [document.createTextNode(value)];
+  const parts = [bonusIcon(`${prefix}_${key}.png`, value)];
+  if (match[2]) parts.push(Object.assign(document.createElement("span"), { className: "bonus-extra", textContent: match[2] }));
+  return parts;
+};
+
 const formatPoints = (n) => Number(n).toLocaleString("en-US");
 
 const fetchJson = async (url) => {
