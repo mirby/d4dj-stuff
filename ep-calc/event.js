@@ -1,3 +1,6 @@
+// Screenshots are hosted in the d4dj-images repo on Cloudflare Pages
+var SCREENSHOT_BASE = "https://d4dj-images.pages.dev/screenshots/";
+
 var refreshEventSelector;
 var refreshMedleySelect;
 var refreshEventCharSelect;
@@ -49,7 +52,7 @@ function fillEventDisplay() {
     document.getElementById("eventid").innerHTML = eventId;
 
     var img = document.createElement('img');
-    img.src = "../screenshots/" + eventId + "_event.png";
+    img.src = SCREENSHOT_BASE + eventId + "_event.png";
     img.onerror = function(){handle404(this, eventId)};
     if (document.getElementById("eventimg_wrapper").hasChildNodes()) {
         document.getElementById("eventimg_wrapper").removeChild(document.getElementById("eventimg_wrapper").firstChild);
@@ -194,7 +197,7 @@ function populateCharSelectRaid() {
 
 // A 404 can occur if the event notice is there but not the event image yet, so display the event notice image instead
 function handle404(source, id) {
-    source.src = "../screenshots/" + id + "_eventNotice.png";
+    source.src = SCREENSHOT_BASE + id + "_eventNotice.png";
     source.onerror = "";
 }
 
