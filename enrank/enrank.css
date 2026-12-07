@@ -1,0 +1,72 @@
+body {
+  min-height: 100vh;
+  background-color: #f2f2f2;
+}
+
+.main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+/* Event list */
+.event-card {
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.event-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+.event-card .card-img-top {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #ddd;
+}
+.event-card .stretched-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Event page: the banner fills the background, blurred, like the old site */
+.event-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: center;
+  filter: blur(6px) brightness(1.05);
+  transform: scale(1.05);
+  opacity: 0.55;
+}
+.event-panel {
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+}
+.nav-pills .nav-link {
+  font-size: 1.1rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.85);
+  margin-right: 0.25rem;
+}
+.nav-pills .nav-link.active {
+  background: #0d6efd;
+}
+.info-list dt {
+  font-weight: 600;
+}
+.rank-table td .player {
+  display: block;
+  font-size: 0.85rem;
+  color: #555;
+  word-break: break-word;
+}
+.rank-table td .points {
+  font-variant-numeric: tabular-nums;
+}
+.rank-images img {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.75rem;
+  border-radius: 0.25rem;
+}

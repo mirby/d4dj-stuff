@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D4DJ EN Record Keeper</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="enrank.css">
+</head>
+<body>
+  <div class="event-backdrop" id="backdrop"></div>
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="./">D4DJ EN Events</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="./">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://hamzaabamboo.github.io/muni-web/en" target="_blank" rel="noopener">Towa Web EN</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://mirby.github.io/d4dj-stuff/parkingcalc/parkingcalc.html" target="_blank" rel="noopener">Parking Calculator</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://discord.gg/d4dj" target="_blank" rel="noopener">D4DJ Discord</a></li>
+        </ul>
+        <form class="d-flex" id="search-form" role="search">
+          <input class="form-control me-2" id="search" type="search" placeholder="Search" aria-label="Search">
+          <button class="btn btn-outline-success" type="submit">Search</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <button class="btn btn-warning mb-3" type="button" id="back">Go Back</button>
+
+    <div id="error" class="alert alert-danger d-none"></div>
+
+    <div id="content" class="d-none">
+      <ul class="nav nav-pills mb-3" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-info" data-hash="info" type="button" role="tab">Info</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-table" data-hash="table" type="button" role="tab">Daily Rank Table</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-graph" data-hash="graph" type="button" role="tab">Daily Rank Graph</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-overall" data-hash="overall" type="button" role="tab">Overall Rank</button>
+        </li>
+      </ul>
+
+      <div class="tab-content event-panel">
+        <div class="tab-pane fade show active" id="tab-info" role="tabpanel">
+          <img class="img-fluid rounded mb-3 d-none" id="banner" alt="">
+          <h3 id="name"></h3>
+          <p class="mb-1" id="time"></p>
+          <p class="text-body-secondary" id="duration"></p>
+          <dl class="row info-list mb-0">
+            <dt class="col-sm-4">Status</dt><dd class="col-sm-8" id="status"></dd>
+            <dt class="col-sm-4">Event Type</dt><dd class="col-sm-8" id="type"></dd>
+            <dt class="col-sm-4">Style Bonus</dt><dd class="col-sm-8" id="bonus-style"></dd>
+            <dt class="col-sm-4">Member Bonus</dt><dd class="col-sm-8" id="bonus-members"></dd>
+            <dt class="col-sm-4">Parameter Bonus</dt><dd class="col-sm-8" id="bonus-parameter"></dd>
+            <dt class="col-sm-4">Other Details</dt><dd class="col-sm-8" id="remarks"></dd>
+          </dl>
+          <img class="img-fluid rounded mt-3 d-none" id="bonus-image" alt="Event bonus">
+        </div>
+
+        <div class="tab-pane fade" id="tab-table" role="tabpanel">
+          <h4 class="text-center mb-3">Daily Rank Table</h4>
+          <div class="table-responsive">
+            <table class="table table-sm rank-table align-top mb-0">
+              <thead id="rank-head"></thead>
+              <tbody id="rank-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-graph" role="tabpanel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">Daily Rank Chart</h4>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Scale">
+              <input type="radio" class="btn-check" name="scale" id="scale-linear" value="linear" checked>
+              <label class="btn btn-outline-primary" for="scale-linear">Linear</label>
+              <input type="radio" class="btn-check" name="scale" id="scale-log" value="logarithmic">
+              <label class="btn btn-outline-primary" for="scale-log">Log</label>
+            </div>
+          </div>
+          <div id="chart-wrap"><canvas id="chart" height="320"></canvas></div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-overall" role="tabpanel">
+          <h4 class="text-center mb-3">Overall Rank Images</h4>
+          <div class="rank-images" id="rank-images"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="config.js"></script>
+  <script src="enrank.js"></script>
+  <script>
+    setupSearch();
+    document.getElementById("back").addEventListener("click", () => {
+      if (document.referrer && new URL(document.referrer).origin === location.origin) history.back();
+      else location.href = "./";
+    });
+
+    const id = new URLSearchParams(location.search).get("id");
+    const text = (elementId, value) => { document.getElementById(elementId).textContent = value; };
+    const showError = (message) => {
+      const box = document.getElementById("error");
+      box.textContent = message;
+      box.classList.remove("d-none");
+    };
+    const showImage = (elementId, url) => {
+      const safe = safeUrl(url);
+      if (!safe) return;
+      const img = document.getElementById(elementId);
+      img.src = safe;
+      img.classList.remove("d-none");
+    };
+
+    const renderInfo = (event) => {
+      document.title = `${event.name} - D4DJ EN Record Keeper`;
+      const banner = safeUrl(event.banner_url);
+      if (banner) document.getElementById("backdrop").style.backgroundImage = `url("${banner.replace(/"/g, "%22")}")`;
+      showImage("banner", event.banner_url);
+      showImage("bonus-image", event.bonus_url);
+      text("name", event.name);
+      text("time", `${formatTime(event.start_time)} - ${formatTime(event.end_time)}`);
+      text("duration", `(${durationHours(event.start_time, event.end_time)} Hours)`);
+      const status = eventStatus(event.start_time, event.end_time);
+      document.getElementById("status").innerHTML = `<span class="badge ${status.css}">${status.label}</span>`;
+      text("type", event.type);
+      text("bonus-style", event.bonus_style || "None");
+      text("bonus-members", event.bonus_members.length ? event.bonus_members.join(", ") : "None");
+      text("bonus-parameter", event.bonus_parameter || "None");
+      text("remarks", event.remarks || "-");
+    };
+
+    // Tiers that have at least one score in this event (Rave has no T50, early events no T1000).
+    const tiersIn = (days) => TIERS.filter((tier) => days.some((day) => day.ranks.some((r) => r.rank === tier)));
+
+    const renderTable = (days) => {
+      if (days.length === 0) {
+        document.getElementById("rank-body").innerHTML =
+          '<tr><td class="text-center text-body-secondary py-4">No daily rankings were recorded for this event.</td></tr>';
+        return;
+      }
+      const tiers = tiersIn(days);
+      document.getElementById("rank-head").innerHTML =
+        `<tr><th>Day</th>${tiers.map((tier) => `<th>T${tier}</th>`).join("")}</tr>`;
+      document.getElementById("rank-body").innerHTML = days.map((day) => {
+        const cells = tiers.map((tier) => {
+          const entry = day.ranks.find((r) => r.rank === tier);
+          if (!entry) return "<td></td>";
+          return `<td>${entry.player_name ? `<span class="player">${escapeHtml(entry.player_name)}</span>` : ""}
+            <span class="points">${formatPoints(entry.points)}</span></td>`;
+        }).join("");
+        return `<tr><th scope="row">${day.day}</th>${cells}</tr>`;
+      }).join("");
+    };
+
+    let chart = null;
+    const renderChart = (days) => {
+      if (days.length === 0) {
+        document.getElementById("chart-wrap").innerHTML =
+          '<p class="text-center text-body-secondary py-4">No daily rankings were recorded for this event.</p>';
+        document.querySelector("#tab-graph .btn-group").classList.add("d-none");
+        return;
+      }
+      const colors = ["#dc3545", "#fd7e14", "#198754", "#0d6efd", "#6f42c1"];
+      const datasets = tiersIn(days).map((tier, i) => ({
+        label: `T${tier}`,
+        data: days.map((day) => day.ranks.find((r) => r.rank === tier)?.points ?? null),
+        borderColor: colors[i % colors.length],
+        backgroundColor: colors[i % colors.length],
+        spanGaps: true,
+        tension: 0.2,
+      }));
+      chart = new Chart(document.getElementById("chart"), {
+        type: "line",
+        data: { labels: days.map((day) => `Day ${day.day}`), datasets },
+        options: {
+          responsive: true,
+          interaction: { mode: "index", intersect: false },
+          scales: { y: { type: "linear", ticks: { callback: (value) => formatPoints(value) } } },
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const day = days[ctx.dataIndex];
+                  const tier = Number(ctx.dataset.label.slice(1));
+                  const name = day.ranks.find((r) => r.rank === tier)?.player_name;
+                  return `${ctx.dataset.label}: ${formatPoints(ctx.parsed.y)}${name ? ` (${name})` : ""}`;
+                },
+              },
+            },
+          },
+        },
+      });
+      document.querySelectorAll('input[name="scale"]').forEach((input) => {
+        input.addEventListener("change", () => {
+          chart.options.scales.y.type = input.value;
+          chart.update();
+        });
+      });
+    };
+
+    const renderImages = (images) => {
+      const box = document.getElementById("rank-images");
+      const safe = images.map((image) => safeUrl(image.url)).filter(Boolean);
+      box.innerHTML = safe.length
+        ? safe.map((url, i) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">
+            <img src="${escapeHtml(url)}" alt="Overall ranking ${i + 1}" loading="lazy"></a>`).join("")
+        : '<p class="text-center text-body-secondary py-4">No overall ranking images for this event.</p>';
+    };
+
+    // Keep the open tab in the URL (#table, #graph, #overall) so links can point at it.
+    const setupTabs = () => {
+      const buttons = document.querySelectorAll("[data-hash]");
+      buttons.forEach((button) => button.addEventListener("shown.bs.tab", () => {
+        history.replaceState(null, "", `#${button.dataset.hash}`);
+        if (button.dataset.hash === "graph" && chart) chart.resize();
+      }));
+      const initial = [...buttons].find((b) => b.dataset.hash === location.hash.slice(1));
+      if (initial) bootstrap.Tab.getOrCreateInstance(initial).show();
+    };
+
+    const load = async () => {
+      if (!id) {
+        showError("No event selected.");
+        return;
+      }
+      try {
+        const event = await fetchJson(`${API}/events/${encodeURIComponent(id)}`);
+        renderInfo(event);
+        renderTable(event.days);
+        renderChart(event.days);
+        renderImages(event.images);
+        document.getElementById("content").classList.remove("d-none");
+        setupTabs();
+      } catch (error) {
+        showError(error.message === "event not found" ? "That event does not exist." : `Could not load the event: ${error.message}`);
+      }
+    };
+    load();
+  </script>
+</body>
+</html>
