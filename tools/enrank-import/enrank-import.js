@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Imports EN Rank events into the d4dj-server database through its API. Needs Node 18 or later.
 //
-//   node enrank-import.js               import new_event.json, then clear it back to the template
-//   node enrank-import.js --dry-run     only check new_event.json; nothing is written or cleared
-//   node enrank-import.js --edit 218    load event 218 (the id in event.html?id=218) into new_event.json
-//   node enrank-import.js --reset       clear new_event.json back to the template
+//   node enrank-import.js               import new_event.jsonc, then clear it back to the template
+//   node enrank-import.js --dry-run     only check new_event.jsonc; nothing is written or cleared
+//   node enrank-import.js --edit 218    load event 218 (the id in event.html?id=218) into new_event.jsonc
+//   node enrank-import.js --reset       clear new_event.jsonc back to the template
 //
 // The API key is read from the ENRANK_API_KEY environment variable, or from .enrank-api-key next to
 // this script (never committed); if neither is there, the script asks for it and can save it.
@@ -16,7 +16,7 @@ const readline = require("node:readline/promises");
 
 const SERVER = (process.env.ENRANK_SERVER || "https://150-136-80-37.sslip.io").replace(/\/+$/, "");
 const PAGES_SITE = "https://mirby.github.io/d4dj-stuff/enrank";
-const EVENT_FILE = path.join(__dirname, "new_event.json");
+const EVENT_FILE = path.join(__dirname, "new_event.jsonc");
 const KEY_FILE = path.join(__dirname, ".enrank-api-key");
 const TIERS = [1, 10, 50, 100, 1000];
 
@@ -29,26 +29,81 @@ const emptyDay = (day) => {
   return row;
 };
 
-const TEMPLATE = [{
-  name: "",
-  type: "",
-  start_time: "YYYY-MM-DD HH:MM:SS",
-  end_time: "YYYY-MM-DD HH:MM:SS",
-  bonus_style: "",
-  bonus_members: "",
-  bonus_parameter: "",
-  other_remarks: "ID ",
-  banner_url: "",
-  bonus_url: "",
-  daily_ranks: [emptyDay(1)],
-  rank_images: [],
-}];
+// The template is JSONC: JSON plus // and /* */ comments and trailing commas (like VS Code's settings).
+const TEMPLATE_TEXT = String.raw`// New EN Rank event: fill in the values, then run  node enrank-import.js
+// Lines starting with // are comments and are ignored. Trailing commas are fine.
+// To add several events at once, copy the whole { ... } block inside the [ ].
+[
+  {
+    // Leave "id" out for a new event; it is matched by the "ID 229" in other_remarks.
+    "name": "",                            // e.g. "Into the Night"
+    "type": "",                            // Bingo, Medley, Poker, Raid, Slots, Growth or Rave
+    "start_time": "YYYY-MM-DD HH:MM:SS",   // UTC, e.g. "2026-12-15 02:00:00"
+    "end_time": "YYYY-MM-DD HH:MM:SS",     // UTC, e.g. "2026-12-22 07:59:00"
+    "bonus_style": "",                     // Cool, Cute, Elegant, Party, Street or None
+    "bonus_members": "",                   // e.g. "Rika, Marika, Saori, Dalia", or None
+    "bonus_parameter": "",                 // Heart, Physical, Technical or None
+    "other_remarks": "ID ",                // in-game event ID, e.g. "ID 229"
+    "banner_url": "",                      // e.g. "https://d4dj-images.pages.dev/screenshots/229_home.JPG"
+    "bonus_url": "",                       // e.g. "https://d4dj-images.pages.dev/screenshots/229_bonus.jpg"
+    "daily_ranks": [
+      // One row per day. Days left at 0 points at the end are skipped, so this empty Day 1 is fine.
+      { "day": 1, "t1_points": 0, "t1_name": "", "t10_points": 0, "t10_name": "", "t50_points": 0, "t50_name": "", "t100_points": 0, "t100_name": "", "t1000_points": 0, "t1000_name": "" },
+      // { "day": 2, "t1_points": 1234567, "t1_name": "Player", "t10_points": 0, "t10_name": "", "t50_points": 0, "t50_name": "", "t100_points": 0, "t100_name": "", "t1000_points": 0, "t1000_name": "" },
+    ],
+    "rank_images": [
+      // Screenshot URLs, in display order:
+      // "https://d4dj-images.pages.dev/screenshots/229_rank1.jpg",
+      // "https://d4dj-images.pages.dev/screenshots/229_rank2.jpg",
+    ],
+  },
+]
+`;
 
+// Removes // and /* */ comments and trailing commas, leaving strings (and the // in URLs) alone.
+// Comments go first, so a comma followed only by commented lines still counts as trailing.
+const stripJsonc = (text) => stripTrailingCommas(stripComments(text));
+const stripTrailingCommas = (text) => stripPass(text, false);
+const stripComments = (text) => stripPass(text, true);
+const stripPass = (text, comments) => {
+  let out = "";
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '"') {
+      let j = i + 1;
+      while (j < text.length && text[j] !== '"') j += text[j] === "\\" ? 2 : 1;
+      out += text.slice(i, j + 1);
+      i = j;
+    } else if (!comments) {
+      if (ch === ",") {
+        let j = i + 1;
+        while (j < text.length && /\s/.test(text[j])) j += 1;
+        if (text[j] !== "]" && text[j] !== "}") out += ch;
+      } else {
+        out += ch;
+      }
+    } else if (ch === "/" && text[i + 1] === "/") {
+      while (i < text.length && text[i] !== "\n") i += 1;
+      out += "\n";
+    } else if (ch === "/" && text[i + 1] === "*") {
+      const end = text.indexOf("*/", i + 2);
+      i = end === -1 ? text.length : end + 1;
+      out += " ";
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+};
+const parseJsonc = (text) => JSON.parse(stripJsonc(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text));
+
+const TEMPLATE = parseJsonc(TEMPLATE_TEXT);
 const toJson = (value) => `${JSON.stringify(value, null, 2)}\n`;
-const writeTemplate = () => fs.writeFileSync(EVENT_FILE, toJson(TEMPLATE));
+const writeTemplate = () => fs.writeFileSync(EVENT_FILE, TEMPLATE_TEXT);
+// True when the file holds the same values as the template (its comments may differ).
 const isTemplate = (text) => {
   try {
-    return JSON.stringify(JSON.parse(text)) === JSON.stringify(TEMPLATE);
+    return JSON.stringify(parseJsonc(text)) === JSON.stringify(TEMPLATE);
   } catch {
     return false;
   }
@@ -124,7 +179,7 @@ const readEventFile = () => {
   const text = fs.readFileSync(EVENT_FILE, "utf8");
   if (isTemplate(text)) fail(`${path.basename(EVENT_FILE)} is still the empty template. Fill it in first.`);
   try {
-    return JSON.parse(text);
+    return parseJsonc(text);
   } catch (error) {
     fail(`${path.basename(EVENT_FILE)} is not valid JSON: ${error.message}`);
   }
@@ -199,7 +254,9 @@ const editEvent = async (id, force) => {
   const event = toImportFormat(result.body);
   // Leave an empty next day ready to fill in.
   event.daily_ranks.push(emptyDay(event.daily_ranks.length + 1));
-  fs.writeFileSync(EVENT_FILE, toJson([event]));
+  const header = `// Event ${id} from the site. Change what you need, then run  node enrank-import.js\n`
+    + "// Keep \"id\" so this replaces the event. The empty last day is skipped unless you fill it in.\n";
+  fs.writeFileSync(EVENT_FILE, header + toJson([event]));
   process.stdout.write(`Loaded event ${id} (${event.name}) into ${path.basename(EVENT_FILE)}. Edit it, then run: node enrank-import.js\n`);
 };
 

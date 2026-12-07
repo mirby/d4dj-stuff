@@ -6,11 +6,11 @@ or later; nothing else to install.
 
 ## Add a new event
 
-1. Fill in `new_event.json` (see the fields below).
+1. Fill in `new_event.jsonc` (see the fields below; the template's comments show examples).
 2. Optional check, writes nothing: `node enrank-import.js --dry-run`
 3. Import: `node enrank-import.js`
 
-After a successful import the script prints the event's page link and clears `new_event.json`
+After a successful import the script prints the event's page link and clears `new_event.jsonc`
 back to the empty template, ready for the next event.
 
 The first run asks for the API key (`API_KEY` in `~/d4dj-server/.env` on the VM) and offers to
@@ -22,13 +22,23 @@ public repo. You can also set the `ENRANK_API_KEY` environment variable instead.
 Importing an event replaces it completely, so start from what is already there:
 
 1. `node enrank-import.js --edit 218` loads event 218 (the number in `event.html?id=218`) into
-   `new_event.json`, with an empty next day already added.
+   `new_event.jsonc`, with an empty next day already added.
 2. Fill in the new day, screenshots or corrections.
 3. `node enrank-import.js`
 
 Empty days at the end are skipped, so an unfilled next day does no harm.
-`--edit` will not overwrite a `new_event.json` that has changes not yet imported; import them
+`--edit` will not overwrite a `new_event.jsonc` that has changes not yet imported; import them
 first, or add `--force`. `node enrank-import.js --reset` clears the file by hand.
+
+## Comments
+
+`new_event.jsonc` is JSON with comments (the same format as VS Code's settings files): anything
+after `//` on a line, or between `/*` and `*/`, is ignored, and a comma after the last item in a
+list is fine. So you can keep notes in the file, or uncomment an example line and fill it in.
+`//` inside a quoted value, like a URL, is part of the value, not a comment.
+
+Comments are not kept: the server only receives the values, and the file goes back to the
+standard template after an import.
 
 ## Fields
 
@@ -49,7 +59,7 @@ Each day has `day` (1, 2, 3, …) and `t1_points`, `t1_name`, `t10_points`, `t10
 `t100_…`, `t1000_…`. Leave a tier at `0` if it was not recorded.
 
 You do not need an `id`: the server matches the in-game ID in `other_remarks` to an existing event,
-or gives a new event the next number. `new_event.json` may hold one event or a list of several.
+or gives a new event the next number. `new_event.jsonc` may hold one event or a list of several.
 
 ## Other servers
 

@@ -1,0 +1,28 @@
+// New EN Rank event: fill in the values, then run  node enrank-import.js
+// Lines starting with // are comments and are ignored. Trailing commas are fine.
+// To add several events at once, copy the whole { ... } block inside the [ ].
+[
+  {
+    // Leave "id" out for a new event; it is matched by the "ID 229" in other_remarks.
+    "name": "",                            // e.g. "Into the Night"
+    "type": "",                            // Bingo, Medley, Poker, Raid, Slots, Growth or Rave
+    "start_time": "YYYY-MM-DD HH:MM:SS",   // UTC, e.g. "2026-12-15 02:00:00"
+    "end_time": "YYYY-MM-DD HH:MM:SS",     // UTC, e.g. "2026-12-22 07:59:00"
+    "bonus_style": "",                     // Cool, Cute, Elegant, Party, Street or None
+    "bonus_members": "",                   // e.g. "Rika, Marika, Saori, Dalia", or None
+    "bonus_parameter": "",                 // Heart, Physical, Technical or None
+    "other_remarks": "ID ",                // in-game event ID, e.g. "ID 229"
+    "banner_url": "",                      // e.g. "https://d4dj-images.pages.dev/screenshots/229_home.JPG"
+    "bonus_url": "",                       // e.g. "https://d4dj-images.pages.dev/screenshots/229_bonus.jpg"
+    "daily_ranks": [
+      // One row per day. Days left at 0 points at the end are skipped, so this empty Day 1 is fine.
+      { "day": 1, "t1_points": 0, "t1_name": "", "t10_points": 0, "t10_name": "", "t50_points": 0, "t50_name": "", "t100_points": 0, "t100_name": "", "t1000_points": 0, "t1000_name": "" },
+      // { "day": 2, "t1_points": 1234567, "t1_name": "Player", "t10_points": 0, "t10_name": "", "t50_points": 0, "t50_name": "", "t100_points": 0, "t100_name": "", "t1000_points": 0, "t1000_name": "" },
+    ],
+    "rank_images": [
+      // Screenshot URLs, in display order:
+      // "https://d4dj-images.pages.dev/screenshots/229_rank1.jpg",
+      // "https://d4dj-images.pages.dev/screenshots/229_rank2.jpg",
+    ],
+  },
+]
