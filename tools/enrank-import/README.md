@@ -45,9 +45,8 @@ first, or add `--force`. `node enrank-import.js --reset` clears the file by hand
 | `daily_ranks` | see below | One entry per day, numbered 1, 2, 3, … in order |
 | `rank_images` | `[{ "url": "https://…/229_1.PNG" }]` | Final ranking screenshots in order; plain URL strings work too |
 
-Each day has `t1_points`, `t1_name`, `t10_points`, `t10_name`, `t50_…`, `t100_…`, `t1000_…`.
-Leave a tier at `0` if it was not recorded. A day may also have `start_time` / `end_time`
-(`YYYY-MM-DDTHH:MM`, UTC), or leave them empty.
+Each day has `day` (1, 2, 3, …) and `t1_points`, `t1_name`, `t10_points`, `t10_name`, `t50_…`,
+`t100_…`, `t1000_…`. Leave a tier at `0` if it was not recorded.
 
 You do not need an `id`: the server matches the in-game ID in `other_remarks` to an existing event,
 or gives a new event the next number. `new_event.json` may hold one event or a list of several.

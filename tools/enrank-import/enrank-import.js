@@ -156,12 +156,11 @@ const importFile = async ({ dryRun }) => {
 };
 
 const pad = (n) => String(n).padStart(2, "0");
-const utc = (value, withSeconds) => {
-  if (!value) return "";
+// "2026-12-06T02:00:00.000Z" -> "2026-12-06 02:00:00" (UTC)
+const utc = (value) => {
   const d = new Date(value);
-  const date = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-  const time = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
-  return withSeconds ? `${date} ${time}:${pad(d.getUTCSeconds())}` : `${date}T${time}`;
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} `
+    + `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
 };
 
 // Turns an event from the API back into the import format, so it can be changed and re-imported.
@@ -169,8 +168,8 @@ const toImportFormat = (event) => ({
   id: event.id,
   name: event.name,
   type: event.type,
-  start_time: utc(event.start_time, true),
-  end_time: utc(event.end_time, true),
+  start_time: utc(event.start_time),
+  end_time: utc(event.end_time),
   bonus_style: event.bonus_style || "None",
   bonus_members: event.bonus_members.length ? event.bonus_members.join(", ") : "None",
   bonus_parameter: event.bonus_parameter || "None",
@@ -178,7 +177,7 @@ const toImportFormat = (event) => ({
   banner_url: event.banner_url || "",
   bonus_url: event.bonus_url || "",
   daily_ranks: event.days.map((day) => {
-    const row = { day: day.day, start_time: utc(day.start_time, false), end_time: utc(day.end_time, false) };
+    const row = { day: day.day };
     for (const tier of TIERS) {
       const entry = day.ranks.find((rank) => rank.rank === tier);
       row[`t${tier}_points`] = entry ? entry.points : 0;
@@ -199,7 +198,7 @@ const editEvent = async (id, force) => {
   if (!result.ok) fail(`Could not load event ${id} (${result.status}): ${result.body.error || "unknown error"}`);
   const event = toImportFormat(result.body);
   // Leave an empty next day ready to fill in.
-  event.daily_ranks.push({ ...emptyDay(event.daily_ranks.length + 1), start_time: "", end_time: "" });
+  event.daily_ranks.push(emptyDay(event.daily_ranks.length + 1));
   fs.writeFileSync(EVENT_FILE, toJson([event]));
   process.stdout.write(`Loaded event ${id} (${event.name}) into ${path.basename(EVENT_FILE)}. Edit it, then run: node enrank-import.js\n`);
 };
