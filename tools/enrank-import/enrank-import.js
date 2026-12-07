@@ -52,11 +52,11 @@ const TEMPLATE_TEXT = String.raw`// New EN Rank event: fill in the values, then 
       // { "day": 2, "t1_points": 1234567, "t1_name": "Player", "t10_points": 0, "t10_name": "", "t50_points": 0, "t50_name": "", "t100_points": 0, "t100_name": "", "t1000_points": 0, "t1000_name": "" },
     ],
     "rank_images": [
-      // Screenshot URLs, in display order:
-      // "https://d4dj-images.pages.dev/screenshots/229_rank1.jpg",
-      // "https://d4dj-images.pages.dev/screenshots/229_rank2.jpg",
-    ],
-  },
+      /*{
+        "url": "https://d4dj-images.pages.dev/screenshots/35_4.PNG"
+      },*/
+    ]
+  }
 ]
 `;
 
