@@ -1,0 +1,30 @@
+[
+  {
+    "name": "",
+    "type": "",
+    "start_time": "YYYY-MM-DD HH:MM:SS",
+    "end_time": "YYYY-MM-DD HH:MM:SS",
+    "bonus_style": "",
+    "bonus_members": "",
+    "bonus_parameter": "",
+    "other_remarks": "ID ",
+    "banner_url": "",
+    "bonus_url": "",
+    "daily_ranks": [
+      {
+        "day": 1,
+        "t1_points": 0,
+        "t1_name": "",
+        "t10_points": 0,
+        "t10_name": "",
+        "t50_points": 0,
+        "t50_name": "",
+        "t100_points": 0,
+        "t100_name": "",
+        "t1000_points": 0,
+        "t1000_name": ""
+      }
+    ],
+    "rank_images": []
+  }
+]

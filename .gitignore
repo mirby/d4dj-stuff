@@ -1,1 +1,4 @@
 .env
+
+# EN Rank import API key (tools/enrank-import)
+.enrank-api-key
