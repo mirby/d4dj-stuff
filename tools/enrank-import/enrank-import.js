@@ -5,6 +5,9 @@
 //   node enrank-import.js --dry-run     only check new_event.jsonc; nothing is written or cleared
 //   node enrank-import.js --edit 218    load event 218 (the id in event.html?id=218) into new_event.jsonc
 //   node enrank-import.js --reset       clear new_event.jsonc back to the template
+//   node enrank-import.js --pull [218]  fill event 218's finished days from the ranking server's daily
+//                                       leaderboards (default: the newest event) into new_event.jsonc
+//   node enrank-import.js --pull --import   the same, then import it straight away
 //
 // The API key is read from the ENRANK_API_KEY environment variable, or from .enrank-api-key next to
 // this script (never committed); if neither is there, the script asks for it and can save it.
@@ -260,14 +263,109 @@ const editEvent = async (id, force) => {
   process.stdout.write(`Loaded event ${id} (${event.name}) into ${path.basename(EVENT_FILE)}. Edit it, then run: node enrank-import.js\n`);
 };
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const getJson = async (url, what) => {
+  const result = await request(url);
+  if (!result.ok) fail(`Could not load ${what} (${result.status}): ${result.body.error || "unknown error"}`);
+  return result.body;
+};
+
+// Fills an event's days from the server's daily leaderboards (/event/leaderboard?en=true), which the
+// ranking collector keeps for the running EN event: leaderboardid 1 is Day 1, and so on. Only days
+// that are over are taken, since a running day's scores still change. The server numbers EN events
+// differently from the "ID" in other_remarks, so the event is found by its start time.
+const pullEvent = async (id, { force }) => {
+  if (id !== undefined && !/^\d+$/.test(id)) fail("Usage: node enrank-import.js --pull [id]  (the id in event.html?id=...; default: the newest event)");
+  if (fs.existsSync(EVENT_FILE) && !force && !isTemplate(fs.readFileSync(EVENT_FILE, "utf8"))) {
+    fail(`${path.basename(EVENT_FILE)} has changes that were not imported. Import them, or add --force to overwrite.`);
+  }
+  if (id === undefined) {
+    const list = await getJson(`${SERVER}/enrank/api/events`, "the event list");
+    if (!list.events?.length) fail("There are no events yet.");
+    id = String(list.events[0].id);
+  }
+  const result = await request(`${SERVER}/enrank/api/events/${id}`);
+  if (result.status === 404) fail(`There is no event ${id}.`);
+  if (!result.ok) fail(`Could not load event ${id} (${result.status}): ${result.body.error || "unknown error"}`);
+  const source = result.body;
+  const event = toImportFormat(source);
+
+  const start = Date.parse(source.start_time);
+  const end = Date.parse(source.end_time);
+  const serverEvents = await getJson(`${SERVER}/ev?all=true&en=true`, "the server's EN events");
+  const match = serverEvents.find((e) => Date.parse(e.startdate) === start);
+  if (!match) fail(`No EN event on the ranking server starts at ${utc(start)} UTC (event ${id}'s start time).`);
+
+  const rows = await getJson(`${SERVER}/event/leaderboard?en=true&eventId=${match.eventid}`, "the daily leaderboards");
+  if (!rows.length) fail(`The ranking server has no daily leaderboards for EN event ${match.eventid} (${match.name}).`);
+  // One leaderboard type per event in practice; if there are several, use the one with the most days.
+  const byType = new Map();
+  for (const row of rows) {
+    const type = String(row.leaderboardtype);
+    if (!byType.has(type)) byType.set(type, new Map());
+    const boards = byType.get(type);
+    const day = Number(row.leaderboardid);
+    if (!boards.has(day)) boards.set(day, []);
+    boards.get(day).push(row);
+  }
+  const [type, boards] = [...byType].sort((a, b) => b[1].size - a[1].size)[0];
+
+  const now = Date.now();
+  const days = new Map(event.daily_ranks.map((row) => [row.day, row]));
+  const notes = [];
+  for (const day of [...boards.keys()].sort((a, b) => a - b)) {
+    const over = now >= Math.min(start + day * DAY_MS, end);
+    if (!over) {
+      notes.push(`Day ${day}: still running, not taken yet`);
+      continue;
+    }
+    const before = days.get(day);
+    const row = { ...(before || emptyDay(day)) };
+    const missing = [];
+    for (const tier of TIERS) {
+      const entry = boards.get(day).find((r) => Number(r.rank) === tier);
+      if (!entry) {
+        missing.push(tier);
+        continue;
+      }
+      row[`t${tier}_points`] = Number(entry.points);
+      row[`t${tier}_name`] = (entry.name || "").trim();
+    }
+    days.set(day, row);
+    const status = !before ? "added" : JSON.stringify(before) === JSON.stringify(row) ? "unchanged" : "updated";
+    notes.push(`Day ${day}: ${status}${missing.length ? ` (no T${missing.join(", T")} on the server; kept as it was)` : ""}`);
+  }
+  event.daily_ranks = [...days.values()].sort((a, b) => a.day - b.day);
+
+  const header = `// Event ${id} with daily ranks from the ranking server (EN event ${match.eventid}, leaderboard type ${type}).\n`
+    + "// Check it, then run  node enrank-import.js   Keep \"id\" so this replaces the event.\n";
+  fs.writeFileSync(EVENT_FILE, header + toJson([event]));
+  process.stdout.write(`Event ${id}: ${event.name} (ranking server EN event ${match.eventid})\n`);
+  for (const note of notes) process.stdout.write(`  ${note}\n`);
+  const changed = notes.some((note) => / (added|updated)/.test(note));
+  process.stdout.write(changed
+    ? `Written to ${path.basename(EVENT_FILE)}.\n`
+    : `Nothing new; ${path.basename(EVENT_FILE)} holds the event as it is.\n`);
+  return changed;
+};
+
 const main = async (argv) => {
   if (argv.includes("--help") || argv.includes("-h")) {
-    process.stdout.write(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 11).map((l) => l.replace(/^\/\/ ?/, "")).join("\n") + "\n");
+    process.stdout.write(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 14).map((l) => l.replace(/^\/\/ ?/, "")).join("\n") + "\n");
     return;
   }
   if (argv.includes("--reset")) {
     writeTemplate();
     process.stdout.write(`${path.basename(EVENT_FILE)} is back to the empty template.\n`);
+    return;
+  }
+  const pullAt = argv.indexOf("--pull");
+  if (pullAt !== -1) {
+    const next = argv[pullAt + 1];
+    const changed = await pullEvent(next && !next.startsWith("--") ? next : undefined, { force: argv.includes("--force") });
+    if (changed && argv.includes("--import")) await importFile({ dryRun: false });
+    else if (!changed && argv.includes("--import")) writeTemplate();
     return;
   }
   const editAt = argv.indexOf("--edit");

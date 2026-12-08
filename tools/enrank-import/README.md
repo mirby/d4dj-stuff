@@ -17,6 +17,27 @@ The first run asks for the API key (`API_KEY` in `~/d4dj-server/.env` on the VM)
 save it in `.enrank-api-key` in this folder. Git ignores that file, so it never ends up in this
 public repo. You can also set the `ENRANK_API_KEY` environment variable instead.
 
+## Pull daily ranks from the ranking server
+
+The ranking collector stores each day's leaderboard for the running EN event on the server
+(`/event/leaderboard?en=true`), so daily ranks no longer need typing in. Once the event exists here
+(add it as above, with its start time), run:
+
+```
+node enrank-import.js --pull             # the newest event; or --pull 218 for event 218
+node enrank-import.js                    # import what --pull wrote to new_event.jsonc
+```
+
+or both at once: `node enrank-import.js --pull --import`.
+
+- Only days that are over are taken (a running day's scores still change), so run it once a day,
+  or after the event ends to get the last day. Days already there are replaced by the server's values;
+  each day is reported as added, updated or unchanged.
+- The event is matched by its start time, because the server numbers EN events differently from
+  the `ID` in `other_remarks`. If the start time is off, `--pull` says no event starts then.
+- The server only has daily leaderboards for events the collector was running for (from EN event 258,
+  the GROOMY revival, on). Older events still need `--edit`.
+
 ## Add days or screenshots to an event
 
 Importing an event replaces it completely, so start from what is already there:
