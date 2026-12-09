@@ -41,7 +41,11 @@ const partners = {
     tsubaki: 'aoi',
     nagisa: 'hiiro',
     hiiro: 'nagisa',
-    aoi: 'tsubaki'
+    aoi: 'tsubaki',
+    michiru: 'lumina',
+    lumina: 'michiru',
+    kokoa: 'hayate',
+    hayate: 'kokoa'
 };
 
 function calcByPower() {
@@ -403,13 +407,15 @@ function calculateScore(type) {
     var chart = type === "medley" ? medleyChart
         : (getSongChart(document.getElementById("songsel").value) || songCharts[0]);
 
-    // Skills: "60,55,50,45", optionally with durations ("60x10"). 80% skills last
-    // 6.75s, others 9s (as in miyu-bot). The highest skill also plays 5th.
+    // Skills: "60,55,50,45", optionally with Perfect bonuses ("45+25") and durations
+    // ("60x10"); see parseSkillList. The highest skill also plays 5th.
     var skillDurationUp = parseFloat(document.getElementById("pass_skilldur").value) || 0;
     var skillValues = parseSkillList(document.getElementById("skillin").value);
-    var highest = skillValues.reduce(function(a, b) { return b.scoreUp > a.scoreUp ? b : a; }, skillValues[0]);
+    var total = function(s) { return s.scoreUp + s.perfectUp; };
+    var highest = skillValues.reduce(function(a, b) { return total(b) > total(a) ? b : a; }, skillValues[0]);
     skillValues = skillValues.concat([highest]);
-    var skills = skillValues.map(function(s) { return { scoreUpRate: s.scoreUp, perfectScoreUpRate: 0 }; });
+    // Perfect Score Up's extra part only applies to PERFECT notes (not in auto)
+    var skills = skillValues.map(function(s) { return { scoreUpRate: s.scoreUp, perfectScoreUpRate: s.perfectUp }; });
     var durations = skillValues.map(function(s) { return s.duration * (1 + skillDurationUp / 100); });
     var data = getCachedScoringData(chart, durations);
 
@@ -444,23 +450,41 @@ function calculateScore(type) {
     return scoreMap;
 }
 
-// Parse "60,55,50,45" or "80x6.75,60x10" into [{scoreUp, duration}], padded to 4
-// skills with the last one (like miyu-bot's parse_skills).
+// Parse a skills list into [{scoreUp, perfectUp, duration}], padded to 4 skills
+// with the last one (like miyu-bot's parse_skills). Each skill is a score up %,
+// optionally "+<perfect bonus %>" (Perfect Score Up) and "x<seconds>":
+// "65", "45+25", "60x10", "45+25x10". Without a duration, 80% skills last 6.75s
+// and others 9s.
 function parseSkillList(text) {
     var skills = [];
     String(text).split(/\s*,\s*|\s+/).forEach(function(part) {
         if (!part) return;
         var bits = part.toLowerCase().split("x");
-        var scoreUp = parseFloat(bits[0]);
+        var values = bits[0].split("+");
+        var scoreUp = parseFloat(values[0]);
         if (isNaN(scoreUp)) return;
+        var perfectUp = parseFloat(values[1]) || 0;
         var duration = parseFloat(bits[1]);
-        if (isNaN(duration)) duration = scoreUp == 80 ? 6.75 : 9;
-        skills.push({ scoreUp: scoreUp, duration: duration });
+        if (isNaN(duration)) duration = defaultSkillDuration(scoreUp, perfectUp);
+        skills.push({ scoreUp: scoreUp, perfectUp: perfectUp, duration: duration });
     });
-    if (!skills.length) skills.push({ scoreUp: 50, duration: 9 });
+    if (!skills.length) skills.push({ scoreUp: 50, perfectUp: 0, duration: 9 });
     skills = skills.slice(0, 4);
     while (skills.length < 4) skills.push(skills[skills.length - 1]);
     return skills;
+}
+
+function defaultSkillDuration(scoreUp, perfectUp) {
+    return (scoreUp == 80 && !perfectUp) ? 6.75 : 9;
+}
+
+// The reverse of parseSkillList for one skill: "65", "45+25", "60x10"
+function formatSkill(skill) {
+    var text = String(skill.scoreUp) + (skill.perfectUp ? "+" + skill.perfectUp : "");
+    if (skill.duration != defaultSkillDuration(skill.scoreUp, skill.perfectUp)) {
+        text += "x" + skill.duration;
+    }
+    return text;
 }
 
 function importTeam() {
@@ -490,13 +514,15 @@ function importTeam() {
     }
     var param = document.getElementById("paramtotal_" + paramtype.toLowerCase() + "ep").innerHTML.slice(0, -1);
 
-    var skillList = "";
+    var teamSkills = [];
     var bonus = 0;
-    var highestSkill = 0;
     var flatEpBonus = 0;
     // Get team skills and bonus
     for (let i = 1; i <= 4; i++) {
-        var skill = document.getElementById("m" + i + "_skill").value;
+        // Type, value(s) and duration from the Team tab (Style/Unit Up already totalled)
+        if (document.getElementById("m" + i + "_id").innerHTML !== "") {
+            teamSkills.push(getSlotSkill("m" + i));
+        }
 
         var cardEventId = parseInt(document.getElementById("m" + i + "_eventId").innerHTML);
         if (eventid == cardEventId) {
@@ -544,14 +570,12 @@ function importTeam() {
         //     }
         // }
 
-        if (parseInt(skill) > highestSkill) {
-            highestSkill = parseInt(skill);
-        }
-        skillList += skill + ",";
         bonus += parseFloat(document.getElementById("m" + i + "_eventperc").innerHTML);
         bonus = parseFloat(bonus.toFixed(2));
     }
-    skillList = skillList.slice(0, -1).split(",").sort().join(",");
+    var skillTotal = function(s) { return s.scoreUp + s.perfectUp; };
+    teamSkills.sort(function(a, b) { return skillTotal(a) - skillTotal(b); });
+    var highestSkill = teamSkills.length ? teamSkills[teamSkills.length - 1] : null;
 
     document.getElementById("flatepbonus").value = flatEpBonus;
 
@@ -585,12 +609,13 @@ function importTeam() {
     }
     document.getElementById("teambonus").value = (bonus * 1000) / 10;
     
-    if (skillList !== "" && skillList !== ",,,") {
+    if (teamSkills.length) {
         if (eventtype === "poker" || eventtype === "slots" || eventtype === "raid") {
-            document.getElementById("skillin").value = highestSkill + "," + highestSkill + "," + highestSkill + "," + highestSkill;
+            var best = formatSkill(highestSkill);
+            document.getElementById("skillin").value = [best, best, best, best].join(",");
         } else {
-            document.getElementById("skillin").value = skillList;
-        }        
+            document.getElementById("skillin").value = teamSkills.map(formatSkill).join(",");
+        }
     } else {
         document.getElementById("skillin").value = "50,50,50,50";
     }

@@ -3,7 +3,170 @@ var refreshSelect3;
 var refreshParamSelect2;
 var refreshGrowthSelect;
 
+// ---- Team skills ----
+// Each team slot's skill has a type:
+//   score   - Score Up: a flat bonus (e.g. 65%)
+//   perfect - Perfect Score Up: a flat bonus plus an extra bonus on PERFECT notes
+//             (e.g. 45%+25%); only the flat part applies in auto
+//   style   - Style Up: base (40% or 45%) + 5% per main team member with the same
+//             style (counting the owner), +10% more when all 4 match (max 70%/75%)
+//   unit    - Unit Up: as Style Up, matching unit instead
+// and lasts 9s (default) or 10s; 80% skills always last 6.75s.
+// The value in <slot>_skill is the flat/base part. Cards default to Score Up.
+var SKILL_TYPES = [
+    { value: "score", label: "Score Up" },
+    { value: "perfect", label: "Perfect" },
+    { value: "style", label: "Style Up" },
+    { value: "unit", label: "Unit Up" },
+];
+
+// Turn the Team tab's "Skill" cells into type / value / duration editors.
+function createSkillEditors() {
+    for (let x of ["m", "s"]) {
+        for (let i = 1; i <= 4; i++) {
+            var sel = x + i;
+            var input = document.getElementById(sel + "_skill");
+            var cell = input.parentElement;
+            cell.classList.add("skillCell");
+            input.classList.add("form-control-sm");
+            input.setAttribute("aria-label", "Skill %");
+
+            var type = document.createElement("select");
+            type.id = sel + "_skillType";
+            type.className = "form-select form-select-sm skillType";
+            type.setAttribute("aria-label", "Skill type");
+            SKILL_TYPES.forEach(function(t) { type.add(new Option(t.label, t.value)); });
+
+            var values = document.createElement("div");
+            values.className = "skillValues";
+            var plus = document.createElement("span");
+            plus.className = "skillPlus";
+            plus.textContent = "+";
+            var perfect = document.createElement("input");
+            perfect.id = sel + "_skillPerfect";
+            perfect.type = "number";
+            perfect.className = "form-control form-control-sm";
+            perfect.setAttribute("aria-label", "Perfect bonus %");
+            perfect.title = "Extra % on PERFECT notes";
+
+            var summary = document.createElement("div");
+            summary.id = sel + "_skillSummary";
+            summary.className = "skillSummary";
+
+            var dur = document.createElement("select");
+            dur.id = sel + "_skillDur";
+            dur.className = "form-select form-select-sm skillDur";
+            dur.setAttribute("aria-label", "Skill duration");
+            dur.add(new Option("9s", "9"));
+            dur.add(new Option("10s", "10"));
+            dur.add(new Option("6.75s", "6.75"));
+
+            cell.insertBefore(type, input);
+            values.appendChild(input);
+            values.appendChild(plus);
+            values.appendChild(perfect);
+            cell.insertBefore(values, type.nextSibling);
+            cell.appendChild(summary);
+            cell.appendChild(dur);
+
+            [type, input, perfect, dur].forEach(function(el) {
+                el.addEventListener("input", refreshSkillDisplays);
+                el.addEventListener("change", refreshSkillDisplays);
+            });
+        }
+    }
+}
+
+// Main team members (slots m1-m4) whose style/unit matches this slot's card.
+function countSkillMatches(selection, field) {
+    var value = document.getElementById(selection + "_" + field).innerHTML;
+    if (!value) return 0;
+    var count = 0;
+    for (let i = 1; i <= 4; i++) {
+        if (document.getElementById("m" + i + "_id").innerHTML !== "" &&
+            document.getElementById("m" + i + "_" + field).innerHTML === value) {
+            count++;
+        }
+    }
+    // A support card's skill owner isn't on the main team; count it anyway
+    if (selection.charAt(0) === "s") count++;
+    return Math.min(count, 4);
+}
+
+// The slot's skill as the scorer uses it: {type, scoreUp, perfectUp, duration, matches}
+function getSlotSkill(selection) {
+    var type = document.getElementById(selection + "_skillType").value;
+    var base = parseFloat(document.getElementById(selection + "_skill").value) || 0;
+    var skill = { type: type, base: base, scoreUp: base, perfectUp: 0, matches: 0 };
+    if (type === "perfect") {
+        skill.perfectUp = parseFloat(document.getElementById(selection + "_skillPerfect").value) || 0;
+    } else if (type === "style" || type === "unit") {
+        skill.matches = countSkillMatches(selection, type === "style" ? "type" : "unit");
+        skill.scoreUp = base + 5 * skill.matches + (skill.matches === 4 ? 10 : 0);
+    }
+    skill.duration = (type === "score" && base === 80) ? 6.75
+        : parseFloat(document.getElementById(selection + "_skillDur").value) || 9;
+    return skill;
+}
+
+// Show the right inputs and the effective value for every slot's skill.
+function refreshSkillDisplays() {
+    for (let x of ["m", "s"]) {
+        for (let i = 1; i <= 4; i++) {
+            var sel = x + i;
+            if (!document.getElementById(sel + "_skillType")) return;
+            var filled = document.getElementById(sel + "_id").innerHTML !== "";
+            var skill = getSlotSkill(sel);
+            var cell = document.getElementById(sel + "_skill").closest(".skillCell");
+            cell.dataset.skillType = skill.type;
+
+            var summary = "";
+            if (filled && skill.type === "perfect") {
+                summary = (skill.scoreUp + skill.perfectUp) + "% on PERFECT";
+            } else if (filled && (skill.type === "style" || skill.type === "unit")) {
+                summary = "= " + skill.scoreUp + "% (" + skill.matches + " match" + (skill.matches === 1 ? "" : "es") + ")";
+            }
+            document.getElementById(sel + "_skillSummary").textContent = summary;
+
+            // 80% Score Up skills always last 6.75s
+            var dur = document.getElementById(sel + "_skillDur");
+            var fixed = skill.type === "score" && skill.base === 80;
+            dur.disabled = fixed;
+            dur.querySelector('option[value="6.75"]').hidden = !fixed;
+            if (fixed) {
+                dur.value = "6.75";
+            } else if (dur.value === "6.75") {
+                dur.value = "9";
+            }
+        }
+    }
+}
+
+// Set a slot's skill editor from saved settings (or defaults).
+function setSlotSkill(selection, base, type, perfect, duration) {
+    document.getElementById(selection + "_skill").value = base;
+    document.getElementById(selection + "_skillType").value = type || "score";
+    document.getElementById(selection + "_skillPerfect").value = perfect || "";
+    document.getElementById(selection + "_skillDur").value = String(duration || 9);
+}
+
+// Dropdown search: every typed word has to appear somewhere, in any order,
+// so "rinku rev" finds "Rinku - Reverie Trickster". bootstrap-select passes
+// the option text (and its data-tokens) and the search, both upper-cased.
+function matchAllWords(text, search) {
+    return search.split(/\s+/).every(function(word) {
+        return text.indexOf(word) >= 0;
+    });
+}
+
 $(document).ready(function() {
+    createSkillEditors();
+    refreshSkillDisplays();
+
+    // bootstrap-select asks each dropdown for its search style when you type;
+    // answer for all of them, including ones set up before this runs
+    $.fn.selectpicker.Constructor.prototype._searchStyle = function() { return matchAllWords; };
+
     $.refreshSelect1 = function() {
         $('.selectpicker#cards').selectpicker('refresh');
     };
@@ -292,7 +455,10 @@ function populateTeam(selection, cardId) {
             skill = tempSkill;
         }
 
-        document.getElementById(selection + "_skill").value = skill;
+        setSlotSkill(selection, skill,
+            localPower.get(cardId + "_skillType"),
+            localPower.get(cardId + "_skillPerfect"),
+            localPower.get(cardId + "_skillDur"));
 
         // Check if ET exists
         var et = localEt.get(cardId) || 0;
@@ -512,7 +678,11 @@ function displayCardsDropdown(arr) {
             }
         }
         option.text = rarityText + arr[i].character + ' - ' + arr[i].cardname + sortValue;
-        option.setAttribute("data-tokens", arr[i].type.toLowerCase());
+        // Extra search words: style, unit and passive, plus the name so that
+        // mixed searches like "rinku cool" match within one field
+        var unitInfo = units.find(function(u) { return u.unit === arr[i].unit; });
+        option.setAttribute("data-tokens", [arr[i].character, arr[i].cardname, arr[i].type, arr[i].unit,
+            unitInfo ? unitInfo.display : "", arr[i].passive].join(" "));
         option.setAttribute("data-content","<img src='../icons/type_" + arr[i].type.toLowerCase() + ".png' width='20' height='20'></img>" + ' ' + option.text);
         select.appendChild(option);
     }
@@ -962,6 +1132,9 @@ function calcModPower() {
             }
         }
     }
+
+    // Style Up / Unit Up totals depend on who is on the main team
+    refreshSkillDisplays();
 }
 
 // Anytime club items are changed, recalculate club power
@@ -1400,7 +1573,7 @@ function refreshTeam() {
             document.getElementById(selection + "_char").innerHTML = "";
             document.getElementById(selection + "_unit").innerHTML = "";
             document.getElementById(selection + "_type").innerHTML = "";
-            document.getElementById(selection + "_skill").innerHTML = "";
+            setSlotSkill(selection, "", "score", "", 9);
             document.getElementById(selection + "_pskill").innerHTML = "";
             document.getElementById(selection + "_et").value = 0;
             document.getElementById(selection + "_heartbase").innerHTML = "";

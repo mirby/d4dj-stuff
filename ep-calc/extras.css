@@ -423,3 +423,49 @@ fieldset {
     font-weight: 700;
     font-size: 13px;
 }
+
+/* Team tab: per-slot skill editor (type, value(s), effective total, duration) */
+.skillCell {
+    min-width: 92px;
+}
+
+.skillCell > * + * {
+    margin-top: 3px;
+}
+
+.skillCell .skillValues {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.skillCell .skillValues input {
+    min-width: 0;
+    padding-left: 0.35rem;
+    padding-right: 0.25rem;
+}
+
+.skillCell .skillPlus,
+.skillCell [id$="_skillPerfect"] {
+    display: none;
+}
+
+.skillCell[data-skill-type="perfect"] .skillPlus,
+.skillCell[data-skill-type="perfect"] [id$="_skillPerfect"] {
+    display: block;
+}
+
+.skillCell .skillSummary {
+    font-size: 0.8rem;
+    color: var(--bs-secondary-color);
+}
+
+.skillCell .skillSummary:empty {
+    display: none;
+}
+
+.skillCell select {
+    padding-left: 0.35rem;
+    background-position: right 0.3rem center;
+    padding-right: 1.3rem;
+}

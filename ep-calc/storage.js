@@ -197,18 +197,17 @@ function saveData() {
 
     storage.setItem(profile, JSON.stringify(merges));
 
-    // Power percentage info
-    for (var i = 1; i<= 4; i++) {
-        var id = document.getElementById("m" + i + "_id").innerHTML;
-        if (id !== "") {
-            localPower.set(id + "_powerPerc", document.getElementById("m" + i + "_powerPerc").value);
-            localPower.set(id + "_skill", document.getElementById("m" + i + "_skill").value);
-        }
-        
-        id = document.getElementById("s" + i + "_id").innerHTML;
-        if (id !== "") {
-            localPower.set(id + "_powerPerc", document.getElementById("s" + i + "_powerPerc").value);
-            localPower.set(id + "_skill", document.getElementById("s" + i + "_skill").value);
+    // Power percentage and skill info (type, values, duration), per card
+    for (let x of ["m", "s"]) {
+        for (var i = 1; i <= 4; i++) {
+            var sel = x + i;
+            var id = document.getElementById(sel + "_id").innerHTML;
+            if (id === "") continue;
+            localPower.set(id + "_powerPerc", document.getElementById(sel + "_powerPerc").value);
+            localPower.set(id + "_skill", document.getElementById(sel + "_skill").value);
+            localPower.set(id + "_skillType", document.getElementById(sel + "_skillType").value);
+            localPower.set(id + "_skillPerfect", document.getElementById(sel + "_skillPerfect").value);
+            localPower.set(id + "_skillDur", document.getElementById(sel + "_skillDur").value);
         }
     }
     storage.setItem("newGrowth", JSON.stringify([...localPower]));
@@ -404,7 +403,7 @@ function updateStats() {
                 document.getElementById(selection + "_heartbase").innerHTML = heart;
                 document.getElementById(selection + "_techbase").innerHTML = tech;
                 document.getElementById(selection + "_physbase").innerHTML = phys;
-                document.getElementById(selection + "_skill").innerHTML = skill.toString() + "%";
+                document.getElementById(selection + "_skill").value = skill;
 
                 document.getElementById(selection + "_et").value = et;
                 $.refreshSelect3(selection);

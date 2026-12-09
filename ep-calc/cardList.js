@@ -23239,8 +23239,97 @@ var cards = {
         "icon": "card_icon_070430021_1.ce4509df",
         "passive": "Groovy Bonus 14-44%",
         "eventId": 0
+    },
+    "1548": {
+        "id": 1548,
+        "character": "Michiru",
+        "cardname": "GROWTH 〈UniChØrd〉",
+        "unit": "Unichord",
+        "type": "Elegant",
+        "rarity": 4,
+        "heart": 26740,
+        "technical": 20000,
+        "physical": 16279,
+        "skill": .6,
+        "icon": "card_icon_070810020_1.02290770",
+        "passive": "Score Up 4-6%",
+        "eventId": 0
+    },
+    "1549": {
+        "id": 1549,
+        "character": "Lumina",
+        "cardname": "GROWTH 〈UniChØrd〉",
+        "unit": "Unichord",
+        "type": "Elegant",
+        "rarity": 4,
+        "heart": 25891,
+        "technical": 17389,
+        "physical": 19756,
+        "skill": .6,
+        "icon": "card_icon_070820022_1.f934d54c",
+        "passive": "Skill Duration 10-30%",
+        "eventId": 0
+    },
+    "1550": {
+        "id": 1550,
+        "character": "Kokoa",
+        "cardname": "GROWTH 〈UniChØrd〉",
+        "unit": "Unichord",
+        "type": "Cute",
+        "rarity": 4,
+        "heart": 18275,
+        "technical": 24834,
+        "physical": 19949,
+        "skill": .6,
+        "icon": "card_icon_070830023_1.7607df8a",
+        "passive": "Score Up 4-6%",
+        "eventId": 0
+    },
+    "1551": {
+        "id": 1551,
+        "character": "Hayate",
+        "cardname": "GROWTH 〈UniChØrd〉",
+        "unit": "Unichord",
+        "type": "Cute",
+        "rarity": 4,
+        "heart": 19642,
+        "technical": 26321,
+        "physical": 17128,
+        "skill": .6,
+        "icon": "card_icon_070840021_1.91994f5a",
+        "passive": "Skill Duration 10-30%",
+        "eventId": 0
+    },
+    "1552": {
+        "id": 1552,
+        "character": "Raika",
+        "cardname": "Birthday -Ray-",
+        "unit": "Egoegg",
+        "type": "Elegant",
+        "rarity": 4,
+        "heart": 20749,
+        "technical": 21927,
+        "physical": 19056,
+        "skill": .45,
+        "icon": "card_icon_071120005_1.95eee8b1",
+        "passive": "Groovy Bonus 14-44%",
+        "eventId": 0
+    },
+    "1553": {
+        "id": 1553,
+        "character": "Yuka",
+        "cardname": "Birthday -Gleam-",
+        "unit": "Peaky",
+        "type": "Elegant",
+        "rarity": 4,
+        "heart": 21389,
+        "technical": 19880,
+        "physical": 20452,
+        "skill": .45,
+        "icon": "card_icon_070230024_1.9f77af5d",
+        "passive": "Groovy Bonus 14-44%",
+        "eventId": 0
     }
-
 }
 
 /*
