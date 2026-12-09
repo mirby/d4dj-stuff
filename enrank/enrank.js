@@ -36,33 +36,34 @@ const eventStatus = (start, end, now = Date.now()) => {
 };
 
 // Bonus icons live in the d4dj-stuff GitHub Pages repo: type_<style>.png, param_<parameter>.png,
-// icon_<member first name>.png, icon_<event type>.png and icon_none.png.
+// icon_<member first name>.png and icon_none.png.
 const ICON_BASE = "https://mirby.github.io/d4dj-stuff/icons";
 const STYLES = ["cool", "cute", "elegant", "party", "street"];
 const PARAMETERS = ["heart", "physical", "technical"];
-// Event types with an icon; others (Growth, Rave) show as text until their icons are added.
-const EVENT_TYPES = ["bingo", "medley", "poker", "raid", "slots"];
 
-// An <img> for one bonus value; if the file is missing it turns back into the plain label.
-const bonusIcon = (file, label) => {
+// An <img> for one bonus value. If the file is missing it turns back into the plain label,
+// or, when the label is already shown next to it (withLabel), it just disappears.
+const bonusIcon = (file, label, { withLabel = false } = {}) => {
   const img = document.createElement("img");
   img.className = "bonus-icon";
   img.src = `${ICON_BASE}/${file}`;
-  img.alt = label;
+  img.alt = withLabel ? "" : label;
   img.title = label;
-  img.addEventListener("error", () => img.replaceWith(document.createTextNode(label)), { once: true });
+  img.addEventListener("error", () => (withLabel ? img.remove() : img.replaceWith(document.createTextNode(label))), { once: true });
   return img;
 };
 
-// "Cool" -> Cool icon; "Cool +20%" -> Cool icon then "+20%"; unknown values stay as text.
+const bonusLabel = (text) => Object.assign(document.createElement("span"), { className: "bonus-label", textContent: text });
+
+// An icon with its text to the right: "Cool +20%" -> Cool icon, then "Cool +20%". Unknown values are text only.
 const bonusWithIcon = (value, known, prefix) => {
-  const match = /^(\S+)\s*(.*)$/.exec(value);
-  const key = match && match[1].toLowerCase();
-  if (!key || !known.includes(key)) return [document.createTextNode(value)];
-  const parts = [bonusIcon(`${prefix}_${key}.png`, value)];
-  if (match[2]) parts.push(Object.assign(document.createElement("span"), { className: "bonus-extra", textContent: match[2] }));
-  return parts;
+  const key = /^\S+/.exec(value)?.[0].toLowerCase();
+  if (!key || !known.includes(key)) return [bonusLabel(value)];
+  return [bonusIcon(`${prefix}_${key}.png`, value, { withLabel: true }), bonusLabel(value)];
 };
+
+// "None" for an empty style or parameter bonus: the none icon with the word beside it.
+const noBonus = () => [bonusIcon("icon_none.png", "None", { withLabel: true }), bonusLabel("None")];
 
 const formatPoints = (n) => Number(n).toLocaleString("en-US");
 

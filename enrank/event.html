@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>D4DJ EN Record Keeper</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="enrank.css">
+  <link rel="stylesheet" href="enrank.css?v=3">
 </head>
 <body>
   <div class="event-backdrop" id="backdrop"></div>
@@ -60,7 +60,7 @@
           <p class="text-body-secondary" id="duration"></p>
           <dl class="row info-list mb-0">
             <dt class="col-sm-4">Status</dt><dd class="col-sm-8" id="status"></dd>
-            <dt class="col-sm-4">Event Type</dt><dd class="col-sm-8 bonus-row" id="type"></dd>
+            <dt class="col-sm-4">Event Type</dt><dd class="col-sm-8" id="type"></dd>
             <dt class="col-sm-4">Style Bonus</dt><dd class="col-sm-8 bonus-row" id="bonus-style"></dd>
             <dt class="col-sm-4">Member Bonus</dt><dd class="col-sm-8 bonus-row" id="bonus-members"></dd>
             <dt class="col-sm-4">Parameter Bonus</dt><dd class="col-sm-8 bonus-row" id="bonus-parameter"></dd>
@@ -106,7 +106,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="config.js"></script>
-  <script src="enrank.js"></script>
+  <script src="enrank.js?v=2"></script>
   <script>
     setupSearch();
     document.getElementById("back").addEventListener("click", () => {
@@ -141,13 +141,13 @@
       const status = eventStatus(event.start_time, event.end_time);
       document.getElementById("status").innerHTML = `<span class="badge ${status.css}">${status.label}</span>`;
       const fill = (elementId, nodes) => document.getElementById(elementId).replaceChildren(...nodes);
-      fill("type", bonusWithIcon(event.type, EVENT_TYPES, "icon"));
-      const none = () => [bonusIcon("icon_none.png", "None")];
-      fill("bonus-style", event.bonus_style ? bonusWithIcon(event.bonus_style, STYLES, "type") : none());
-      fill("bonus-parameter", event.bonus_parameter ? bonusWithIcon(event.bonus_parameter, PARAMETERS, "param") : none());
+      // Event type as a text badge, like on the event list.
+      fill("type", [Object.assign(document.createElement("span"), { className: "badge text-bg-dark", textContent: event.type })]);
+      fill("bonus-style", event.bonus_style ? bonusWithIcon(event.bonus_style, STYLES, "type") : noBonus());
+      fill("bonus-parameter", event.bonus_parameter ? bonusWithIcon(event.bonus_parameter, PARAMETERS, "param") : noBonus());
       fill("bonus-members", event.bonus_members.length
         ? event.bonus_members.map((name) => bonusIcon(`icon_${name.toLowerCase()}.png`, name))
-        : none());
+        : [bonusIcon("icon_none.png", "None")]);
       text("remarks", event.remarks || "-");
     };
 

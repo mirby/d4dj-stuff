@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>D4DJ EN Record Keeper</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="enrank.css">
+  <link rel="stylesheet" href="enrank.css?v=3">
 </head>
 <body>
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
@@ -40,7 +40,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="config.js"></script>
-  <script src="enrank.js"></script>
+  <script src="enrank.js?v=2"></script>
   <script>
     const params = new URLSearchParams(window.location.search);
     const search = params.get("search") || "";
@@ -53,9 +53,11 @@
     };
 
     const renderPagination = (page, pages) => {
-      const first = Math.max(1, Math.min(page - 1, pages - 2));
+      // Up to 5 page numbers, centred on the current page where possible.
+      const SHOWN = 5;
+      const first = Math.max(1, Math.min(page - Math.floor(SHOWN / 2), pages - SHOWN + 1));
       const numbers = [];
-      for (let n = first; n <= Math.min(pages, first + 2); n += 1) numbers.push(n);
+      for (let n = first; n <= Math.min(pages, first + SHOWN - 1); n += 1) numbers.push(n);
       const item = (label, target, { disabled = false, active = false } = {}) =>
         `<li class="page-item${disabled ? " disabled" : ""}${active ? " active" : ""}">
            <a class="page-link" href="${pageHref(target)}"${active ? ' aria-current="page"' : ""}>${label}</a></li>`;
@@ -73,7 +75,10 @@
     const renderCard = (event) => {
       const status = eventStatus(event.start_time, event.end_time);
       const banner = safeUrl(event.banner_url);
-      const members = (event.bonus_members || []).join(", ");
+      // Member bonus as icons (same files as the event page); the name is the alt text.
+      const members = (event.bonus_members || []).map((name) =>
+        `<img class="bonus-icon member-icon" src="${ICON_BASE}/icon_${encodeURIComponent(name.toLowerCase())}.png"
+              alt="${escapeHtml(name)}" title="${escapeHtml(name)}" loading="lazy">`).join("");
       return `<div class="col">
         <div class="card h-100 event-card">
           ${banner ? `<img class="card-img-top" src="${escapeHtml(banner)}" alt="" loading="lazy">` : ""}
@@ -81,10 +86,10 @@
             <h5 class="card-title">
               <a class="stretched-link" href="event.html?id=${event.id}">${escapeHtml(event.name)}</a>
             </h5>
-            <p class="card-text small mb-2">${formatTime(event.start_time)} - ${formatTime(event.end_time)}</p>
+            <p class="card-text small mb-2">${formatTime(event.start_time)} - ${formatTime(event.end_time)} (${durationHours(event.start_time, event.end_time)} hours)</p>
             <span class="badge text-bg-dark">${escapeHtml(event.type)}</span>
             <span class="badge ${status.css}">${status.label}</span>
-            ${members ? `<p class="card-text small text-body-secondary mt-2 mb-0">${escapeHtml(members)}</p>` : ""}
+            ${members ? `<div class="member-icons mt-2">${members}</div>` : ""}
           </div>
         </div>
       </div>`;
@@ -100,6 +105,10 @@
         document.getElementById("summary").textContent =
           `Showing results ${from} to ${to} of ${data.total}${search ? ` for "${search}"` : ""}`;
         document.getElementById("events").innerHTML = data.events.map(renderCard).join("");
+        // A member with no icon file falls back to their name, like on the event page.
+        document.querySelectorAll("#events .member-icon").forEach((img) =>
+          img.addEventListener("error", () => img.replaceWith(Object.assign(
+            document.createElement("span"), { className: "member-name", textContent: img.alt })), { once: true }));
         if (data.total > 0) renderPagination(data.page, data.pages);
       } catch (error) {
         document.getElementById("summary").textContent = `Could not load events: ${error.message}`;
