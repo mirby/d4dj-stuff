@@ -81,6 +81,6 @@ const setupSearch = (initial = "") => {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const query = input.value.trim();
-    window.location.href = query ? `./?search=${encodeURIComponent(query)}` : "./";
+    window.location.href = query ? `./index.html?search=${encodeURIComponent(query)}` : "./index.html";
   });
 };

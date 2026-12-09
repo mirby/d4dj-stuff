@@ -11,7 +11,7 @@ jQuery(function($) {
 
         // Check first time user
         if (storage.getItem("firstTime") == null) {
-            alert("If this is your first time, check out the Help Docs tab for tips to help get you started!")
+            showToast("New here? Check out the Help Docs tab for tips to get you started!", "info", 8000);
             storage.setItem("firstTime", "false");
         }
 
@@ -241,7 +241,7 @@ function saveData() {
     generateCardArray();
     generateFilters(cardArray);
 
-    alert("Saved profile " + profile + "!");
+    showToast("Saved profile " + profile + "!", "success");
 }
 
 function removeData() {
@@ -265,6 +265,7 @@ function removeData() {
         calcEventPower();
         calcDisplayPower();
         calcDisplayParams();
+        showToast("All saved data removed.", "warning");
     }
 }
 
@@ -311,8 +312,10 @@ function loadData() {
             document.getElementById("totalSymp").value = storage.getItem("totalSymp");
     
             $('.selectpicker').selectpicker('refresh');
+            showToast("Loaded profile " + profile + ".", "success");
         } else {
             console.log("Profile " + profile + " does not exist.");
+            showToast("Profile " + profile + " has no saved data yet.", "warning");
         }
     
         calcModPower();
@@ -565,25 +568,3 @@ function patchParam(obj) {
     storage.setItem("param",JSON.stringify([...localParam]));
 }
 
-function setInitialTheme() {
-    document.getElementById("darkModeToggle").addEventListener("click", () => {
-        const currentMode = document.body.classList.contains("dark-mode") ? "light" : "dark";
-        setMode(currentMode);
-    });
-
-    const userMode = window.localStorage.getItem("mode");
-    if (userMode) {
-        setMode(userMode);
-    }
-}
-
-function setMode(mode) {
-    document.body.classList.toggle("dark-mode", mode === "dark");
-    document.body.classList.toggle("light-mode", mode === "light");
-    document.getElementById("darkModeToggle").textContent = mode === "dark" ? "Dark Mode" : "Light Mode";
-
-    window.localStorage.setItem("mode", mode);
-
-    document.documentElement.setAttribute('data-bs-theme', mode);
-    
-}

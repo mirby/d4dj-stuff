@@ -1,0 +1,21 @@
+/* Parking Calculator: page-specific bits on top of Bootstrap and ../common/site.css */
+
+.num-group {
+    max-width: 10rem;
+}
+
+.score-input {
+    max-width: 12rem;
+}
+
+#console:disabled {
+    background-color: var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+    opacity: 1;
+    -webkit-text-fill-color: var(--bs-body-color); /* readable on iOS */
+}
+
+/* The old page's Free Live highlight colour is hard to read on a light tooltip */
+.tip-text font[color="aqua"] {
+    color: #6fe3ff;
+}

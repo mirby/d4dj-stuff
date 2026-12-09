@@ -1,6 +1,5 @@
 .container {
-    width: 1200px;
-    min-width: 800px;
+    max-width: 1200px;
 }
 
 .dropdown-toggle.btn-light {
@@ -168,159 +167,6 @@
     padding-bottom:10px;
 }
 
-.roomtip {
-    position: relative;
-    display: inline-block;
-    border-bottom: 1px dotted black;
-}
-  
-.roomtip .roomscoretip {
-    visibility: hidden;
-    width: 240px;
-    background-color: rgba(62,62,62,0.91);
-    color: #fff;
-    text-align: center;
-    padding: 5px 5px 5px 5px;
-    border-radius: 6px;
-    position: absolute;
-    z-index: 1;
-    top: -100%;
-    left: 105%;
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
-.roomtip .roomscoretip::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: 100%;
-    margin-top: -5px;
-    border-width: 5px;
-    border-style: solid;
-    border-color: transparent rgba(62,62,62,0.91) transparent transparent;
-}
-
-.roomtip:hover .roomscoretip {
-    visibility: visible;
-    opacity: 1;
-}
-
-.explanation {
-    position: relative;
-    display: inline-block;
-    border-bottom: 1px dotted black;
-}
-
-.explanation .explanation_text {
-    visibility: hidden;
-    width: 120px;
-    background-color: rgba(62,62,62,0.91);
-    color: #fff;
-    text-align: center;
-    border-radius: 6px;
-    padding: 5px 0;
-    position: absolute;
-    z-index: 1;
-    top: 150%;
-    left: 50%;
-    margin-left: -60px;
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
-.explanation .explanation_text::after {
-    content: "";
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    margin-left: -5px;
-    border-width: 5px;
-    border-style: solid;
-    border-color: transparent rgba(62,62,62,0.91) transparent transparent;
-}
-
-.explanation:hover .explanation_text {
-    visibility: visible;
-    opacity: 1;
-}
-
-.skilltip {
-    position: relative;
-    display: inline-block;
-    border-bottom: 1px dotted black;
-}
-  
-.skilltip .skillintip {
-    visibility: hidden;
-    width: 240px;
-    background-color: rgba(62,62,62,0.91);
-    color: #fff;
-    text-align: center;
-    padding: 5px 5px 5px 5px;
-    border-radius: 6px;
-    position: absolute;
-    z-index: 1;
-    top: -100%;
-    left: 105%;
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
-.skilltip .skillintip::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: 100%;
-    margin-top: -5px;
-    border-width: 5px;
-    border-style: solid;
-    border-color: transparent rgba(62,62,62,0.91) transparent transparent;
-}
-
-.skilltip:hover .skillintip {
-    visibility: visible;
-    opacity: 1;
-}
-
-.flateptip {
-    position: relative;
-    display: inline-block;
-    border-bottom: 1px dotted black;
-}
-  
-.flateptip .flatepintip {
-    visibility: hidden;
-    width: 240px;
-    background-color: rgba(62,62,62,0.91);
-    color: #fff;
-    text-align: center;
-    padding: 5px 5px 5px 5px;
-    border-radius: 6px;
-    position: absolute;
-    z-index: 1;
-    top: -100%;
-    left: 105%;
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
-.flateptip .flatepintip::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: 100%;
-    margin-top: -5px;
-    border-width: 5px;
-    border-style: solid;
-    border-color: transparent rgba(62,62,62,0.91) transparent transparent;
-}
-
-.flateptip:hover .flatepintip {
-    visibility: visible;
-    opacity: 1;
-}
-
 .formsection .reducedstat {
     max-width:60%;
 }
@@ -345,120 +191,6 @@ fieldset {
     padding: 10px;
 }
 
-.power2tip {
-    position: relative;
-    display: inline-block;
-    border-bottom: 1px dotted black;
-}
-  
-.power2tip .power2intip {
-    visibility: hidden;
-    width: 240px;
-    background-color: rgba(62,62,62,0.91);
-    color: #fff;
-    text-align: center;
-    padding: 5px 5px 5px 5px;
-    border-radius: 6px;
-    position: absolute;
-    z-index: 1;
-    top: -100%;
-    left: 105%;
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
-.power2tip .power2intip::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: 100%;
-    margin-top: -5px;
-    border-width: 5px;
-    border-style: solid;
-    border-color: transparent rgba(62,62,62,0.91) transparent transparent;
-}
-
-.power2tip:hover .power2intip {
-    visibility: visible;
-    opacity: 1;
-}
-
-.paramtip {
-    position: relative;
-    display: inline-block;
-    border-bottom: 1px dotted black;
-}
-  
-.paramtip .paramoptiontip {
-    visibility: hidden;
-    width: 240px;
-    background-color: rgba(62,62,62,0.91);
-    color: #fff;
-    text-align: center;
-    padding: 5px 5px 5px 5px;
-    border-radius: 6px;
-    position: absolute;
-    z-index: 1;
-    top: -100%;
-    left: 105%;
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
-.paramtip .paramoptiontip::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: 100%;
-    margin-top: -5px;
-    border-width: 5px;
-    border-style: solid;
-    border-color: transparent rgba(62,62,62,0.91) transparent transparent;
-}
-
-.paramtip:hover .paramoptiontip {
-    visibility: visible;
-    opacity: 1;
-}
-
-.power3tip {
-    position: relative;
-    display: inline-block;
-    border-bottom: 1px dotted black;
-}
-  
-.power3tip .power3intip {
-    visibility: hidden;
-    width: 240px;
-    background-color: rgba(62,62,62,0.91);
-    color: #fff;
-    text-align: center;
-    padding: 5px 5px 5px 5px;
-    border-radius: 6px;
-    position: absolute;
-    z-index: 1;
-    top: -100%;
-    left: 105%;
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
-.power3tip .power3intip::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: 100%;
-    margin-top: -5px;
-    border-width: 5px;
-    border-style: solid;
-    border-color: transparent rgba(62,62,62,0.91) transparent transparent;
-}
-
-.power3tip:hover .power3intip {
-    visibility: visible;
-    opacity: 1;
-}
-
 .ui-state-highlight{
     border: 1px solid #c5c5c5 !important;
 	background: #f6f6f6 !important;
@@ -468,4 +200,103 @@ fieldset {
     border:1px solid #003eff !important;
     background:#007fff !important;
     color: #ffffff !important;
+}
+
+.statTable th {
+    vertical-align: top;
+}
+
+/* ---- Dark mode touch-ups ---- */
+[data-bs-theme="dark"] .dropdown-toggle.btn-light {
+    background-color: #495057 !important;
+    color: #f8f9fa;
+}
+
+[data-bs-theme="dark"] .ui-state-highlight {
+    border-color: #495057 !important;
+    background: #343a40 !important;
+    color: #f8f9fa !important;
+}
+
+/* ---- Small screens ---- */
+#songTableWrapper {
+    overflow-x: auto;
+}
+
+#clubSection img,
+#growthDropdown img {
+    max-width: 100%;
+    height: auto;
+}
+
+#extraSection a {
+    overflow-wrap: anywhere;
+}
+
+/* Keep the row labels visible while the team table scrolls sideways */
+#teamTable th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+}
+
+#teamTable img {
+    max-width: 100%;
+    height: auto;
+}
+
+#teamTable td {
+    min-width: 80px;
+}
+
+@media (max-width: 767.98px) {
+    #overallSection, .tabpane1 {
+        padding-left: 0;
+    }
+
+    #myTab {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    #myTab .nav-link {
+        white-space: nowrap;
+    }
+
+    #myTab2 {
+        gap: 5px;
+    }
+
+    #teamSelectSection .row > .col,
+    #teamSelectSection .row > .col-md-4 {
+        flex: 1 0 100%;
+    }
+
+    #teamSelectSection .vr {
+        display: none;
+    }
+
+    #growthSection form > .col-auto {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    #growthSection .vr {
+        display: none;
+    }
+
+    .statTable {
+        font-size: 0.72rem;
+    }
+
+    .statTable > :not(caption) > * > * {
+        padding: 2px 3px;
+        hyphens: auto;
+    }
+}
+
+/* Light header colors keep dark text in both themes */
+#club_color, #event_color, #sympathy_color, #totalwo_color {
+    color: #212529;
 }

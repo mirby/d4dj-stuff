@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta2/dist/css/bootstrap-select.min.css">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" />
     <link rel="stylesheet" href="extras.css" />
+    <link rel="stylesheet" href="../common/site.css" />
+    <script src="../common/site.js"></script>
     <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
     <script src="cardList.js"></script>
     <script src="cards.js"></script>
@@ -19,8 +21,9 @@
     <script src="growthUpgrade.js"></script>
   </head>
   <body>
+    <nav id="siteNav" data-page="team-builder"></nav>
     <div id="overallSection" class="container">
-        <div id="saveSection">
+        <div id="saveSection" class="d-flex flex-wrap align-items-center gap-1">
             <select class="selectpicker profileselect" name="profsel" id="profsel" data-width="fit">
                 <option value="1" data-content="Profile 1" selected>Profile 1</option>
                 <option value="2" data-content="Profile 2">Profile 2</option>
@@ -30,15 +33,15 @@
             </select>
             <a id="saveData" class="btn btn-primary" role="button">Save Profile</a>
             <a id="loadData" class="btn btn-primary" role="button">Load Profile</a>
-            <a id="darkModeToggle" class="btn btn-primary" role="button">Light Mode</a>
             <!-- <div>
                 <a id="printStuff" class="btn btn-primary" role="button">Print Profile</a>
             </div> -->
-            <a id="removeData" class="btn btn-primary pull-right" role="button">Remove All Saved Data</a>
+            <a id="removeData" class="btn btn-outline-danger ms-md-auto" role="button">Remove All Saved Data</a>
         </div>
         <div id="teamSection">
             <div id="mainteam">
-                <table class="table table-bordered align-middle" style="margin-bottom:5px">
+                <div class="table-responsive">
+                <table id="teamTable" class="table table-bordered align-middle" style="margin-bottom:5px">
                     <thead>
                         <tr>
                             <th scope="col"><a id="refreshall" class="resetbtn btn btn-primary" role="button">Clear</a></th>
@@ -443,6 +446,7 @@
                         </tr>
                     </tbody>
                 </table>
+                </div>
                 <div id="teamSelectSection" class="collapse" style="border-style:groove;padding:5px;">
                     <div id="cardSection">
                         <div>
@@ -656,7 +660,7 @@
                         </div>
                     </div>
                 </div>
-                <table class="table table-bordered table-sm" style="margin-bottom:5px">
+                <table class="table table-bordered table-sm statTable" style="margin-bottom:5px">
                     <thead>
                         <tr>
                             <th id="main_color" scope="col">Main</th>
@@ -666,8 +670,8 @@
                             <th id="event_color" scope="col">Event</th>
                             <th style="display:none" id="medley_color" scope="col">Medley</th>
                             <th id="totalwo_color" scope="col">Total Power (without event)</th>
-                            <th id="total_color" scope="col">Total Power (with event)  <span class="explanation"><i class="fa fa-info-circle"></i>
-                                <span class="explanation_text">Only for Bingo (Battle Live) and Medley (Task Medley) events</span></span>
+                            <th id="total_color" scope="col">Total Power (with event)  <span class="tip tip-below"><i class="fa fa-info-circle"></i>
+                                <span class="tip-text">Only for Bingo (Battle Live) and Medley (Task Medley) events</span></span>
                             </th>
                         </tr>
                     </thead>
@@ -684,7 +688,7 @@
                         </tr>
                     </tbody>
                 </table>
-                <table class="table table-bordered table-sm" style="margin-bottom:5px">
+                <table class="table table-bordered table-sm statTable" style="margin-bottom:5px">
                     <thead>
                         <tr>
                             <th class="heart_color" scope="col">Total Heart</th>
@@ -711,9 +715,9 @@
     </div>
     <div class="container">
         <span style="display:inline-block;width:250px">
-            <span class="power2tip">
+            <span class="tip">
                 <label style="padding:0px;" for="totalSymp"><b>Total Sympathy Cards Owned: <i class="fa fa-info-circle"></i></b></label>
-                <span class="power2intip">
+                <span class="tip-text">
                     Only applies when Sympathy+ is active on the team.
                 </span>
             </span>
@@ -766,72 +770,72 @@
                                     <label style="margin-top:15px;width:150px" for="powerin">Power</label>
                                     <input style="text-align:right;width:150px" type="text" class="form-control" id="powerin" placeholder="250000" value="250000"><br>
                                     <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="power2tip">
+                                        <span class="tip">
                                             <label for="power2in">Power (Event) <i class="fa fa-info-circle"></i></label>
-                                            <span class="power2intip">
+                                            <span class="tip-text">
                                                 If event has event bonus (Bingo and Medley), put the bigger number here.
                                             </span>
                                         </span>
                                     </span>
                                     <input style="text-align:right;width:150px" type="text" class="form-control" id="powerin2" placeholder="300000" value="300000"><br>
                                     <span style="margin-top:15px;display:inline-block;width:150px" id="powerin3label">
-                                        <span class="power3tip">
+                                        <span class="tip">
                                             <label for="power3in">Power (Special Battle) <i class="fa fa-info-circle"></i></label>
-                                            <span class="power3intip">
+                                            <span class="tip-text">
                                                 Only used for Special Raid Lives (Solo)
                                             </span>
                                         </span>
                                     </span>
                                     <input style="text-align:right;width:150px" type="text" class="form-control" id="powerin3" placeholder="400000" value="400000">
                                     <span style="margin-top:15px;display:inline-block;width:150px" id="roomscoreinlabel">
-                                        <span class="roomtip">
+                                        <span class="tip">
                                             <label for="roomscorein">Room Score <i class="fa fa-info-circle"></i></label>
-                                            <span class="roomscoretip">
+                                            <span class="tip-text">
                                                 Room score only applies to Multi-Medley calculation. Leaving it empty defaults to 4 times your Score.
                                             </span>
                                         </span>
                                     </span>
                                     <input style="text-align:right;width:150px" type="text" class="form-control" id="roomscorein" placeholder="4000000">
                                     <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="skilltip">
+                                        <span class="tip">
                                             <label for="skillin">Skills <i class="fa fa-info-circle"></i></label>
-                                            <span class="skillintip">
+                                            <span class="tip-text">
                                                 Set the skills that will be activated in order (highest skill will be activated in the 5th slot). Note that in a real game, the skill order (except the 5th) will be random.
                                             </span>
                                         </span>
                                     </span>
                                     <input style="text-align:right;width:150px" type="text" class="form-control" id="skillin" placeholder="50,50,50,50" value="50,50,50,50"><br>
                                     <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="paramtip">
+                                        <span class="tip">
                                             <label for="teambonus">Bonus % <i class="fa fa-info-circle"></i></label>
-                                            <span class="paramoptiontip">
+                                            <span class="tip-text">
                                                 See image for calculating Team Bonus % (Additional 10% for double matching) <a href="../ep-calc/teambonus.jpg" target="_blank">Example</a>
                                             </span>
                                         </span>
                                     </span>
                                     <input style="text-align:right;width:150px" type="text" class="form-control" id="teambonus" name="teambonus" placeholder="200" value="200"><br>
                                     <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="paramtip">
+                                        <span class="tip">
                                             <label for="paramselout">Parameter % <i class="fa fa-info-circle"></i></label>
-                                            <span class="paramoptiontip">
+                                            <span class="tip-text">
                                                 See example image for calculating param bonus: <a href="../parkingcalc/parambonus_new.png" target="_blank">Example</a>
                                             </span>
                                         </span>
                                     </span>
                                     <input style="text-align:right;width:150px" type="text" class="form-control" id="paramselout" placeholder="40" value="40"><br>
                                     <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="skilltip">
+                                        <span class="tip">
                                             <label for="combobonus">Combo Bonus <i class="fa fa-info-circle"></i></label>
-                                            <span class="skillintip">
+                                            <span class="tip-text">
                                                 Bonus EP based on max combo. 200 for EX, 160 for Hard, 100 for Normal, 40 for Easy
                                             </span>
                                         </span>
                                     </span>
                                     <input style="text-align:right;width:150px" type="text" class="form-control" id="combobonus" name="combobonus" placeholder="200" value="200"><br>
                                     <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="flateptip">
+                                        <span class="tip">
                                             <label for="flatepbonus">Member EP Bonus <i class="fa fa-info-circle"></i></label>
-                                            <span class="flatepintip">
+                                            <span class="tip-text">
                                                 Bonus EP if using event cards.
                                             </span>
                                         </span>
@@ -881,7 +885,7 @@
                                         <p>Output</p>
                                     </div>
                                     <div id="scoreoutputs">
-                                        <div style="width:400px;">
+                                        <div style="width:400px;max-width:100%;">
                                             <table id="outputtable" style="width:100%;">
                                                 <tbody id="outputtbody" style="line-height:2;">
                                                 </tbody>
@@ -904,45 +908,45 @@
                                     <label style="margin-top:15px;width:150px" for="scorein">Score</label>
                                     <input style="text-align:right;width:150px" type="text" class="form-control" id="scorein" placeholder="1000000" value="1000000"><br>
                                     <span style="margin-top:15px;display:inline-block;width:150px" id="roomscorein2label">
-                                        <span class="roomtip">
+                                        <span class="tip">
                                             <label for="roomscorein2">Room Score <i class="fa fa-info-circle"></i></label>
-                                            <span class="roomscoretip">
+                                            <span class="tip-text">
                                                 Room score only applies to Multi-Medley calculation. Leaving it empty defaults to 4 times your Score.
                                             </span>
                                         </span>
                                     </span>
                                     <input style="text-align:right;width:150px" type="text" class="form-control" id="roomscorein2" placeholder="4000000">
                                     <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="paramtip">
+                                        <span class="tip">
                                             <label for="teambonus2">Bonus % <i class="fa fa-info-circle"></i></label>
-                                            <span class="paramoptiontip">
+                                            <span class="tip-text">
                                                 See image for calculating Team Bonus % (Additional 10% for double matching) <a href="../ep-calc/teambonus.jpg" target="_blank">Example</a>
                                             </span>
                                         </span>
                                     </span>
                                     <input style="text-align:right;width:150px" type="text" class="form-control" id="teambonus2" name="teambonus2" placeholder="200" value="200"><br>
                                     <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="paramtip">
+                                        <span class="tip">
                                             <label for="paramselout2">Parameter % <i class="fa fa-info-circle"></i></label>
-                                            <span class="paramoptiontip">
+                                            <span class="tip-text">
                                                 See example image for calculating param bonus: <a href="../parkingcalc/parambonus_new.png" target="_blank">Example</a>
                                             </span>
                                         </span>
                                     </span>
                                     <input style="text-align:right;width:150px" type="text" class="form-control" id="paramselout2" placeholder="40" value="40"><br>
                                     <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="skilltip">
+                                        <span class="tip">
                                             <label for="combobonus2">Combo Bonus <i class="fa fa-info-circle"></i></label>
-                                            <span class="skillintip">
+                                            <span class="tip-text">
                                                 Bonus EP based on max combo. 200 for EX, 160 for Hard, 100 for Normal, 40 for Easy
                                             </span>
                                         </span>
                                     </span>
                                     <input style="text-align:right;width:150px" type="text" class="form-control" id="combobonus2" name="combobonus2" placeholder="200" value="200"><br>
                                     <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="flateptip">
+                                        <span class="tip">
                                             <label for="flatepbonus2">Member EP Bonus <i class="fa fa-info-circle"></i></label>
-                                            <span class="flatepintip">
+                                            <span class="tip-text">
                                                 Bonus EP if using event cards.
                                             </span>
                                         </span>
@@ -977,7 +981,7 @@
                                         <p>Output</p>
                                     </div>
                                     <div id="scoreoutputs2">
-                                        <div style="width:400px;">
+                                        <div style="width:400px;max-width:100%;">
                                             <table id="outputtable2" style="width:100%;">
                                                 <tbody id="outputtbody2" style="line-height:2;">
                                                 </tbody>
@@ -1157,7 +1161,7 @@
                 <h4>Parameter Upgrades</h4>
             </div>
             <div id="paramChar">
-                <table id="paramtable" class="table table-bordered"></table>
+                <div class="table-responsive"><table id="paramtable" class="table table-bordered"></table></div>
             </div>
         </div>
         <div class="tab-pane tabpane1 fade" id="growthSection" role="tabpabel" aria-labelledby="growthSection-tab">
@@ -1250,7 +1254,7 @@
             <hr>
             <div>
                 <p><b>Note:</b> This does not take into account groovy disc or extra training bonuses.</p>
-                <table id="growthChart" style="width:100%" class="table table-bordered align-middle" style="margin-bottom:5px">
+                <div class="table-responsive"><table id="growthChart" style="width:100%" class="table table-bordered align-middle" style="margin-bottom:5px">
                     <thead>
                         <tr>
                             <th>Rarity</th>
@@ -1267,7 +1271,7 @@
                         </tr>
                     </thead>
                     <tbody id="growthChartTbody"></tbody>
-                </table>
+                </table></div>
             </div>
             <br><hr>
         </div>
