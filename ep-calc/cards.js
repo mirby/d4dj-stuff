@@ -1,9 +1,7 @@
 var refreshSelect1;
 var refreshSelect3;
-var refreshParamSelect;
 var refreshParamSelect2;
 var refreshGrowthSelect;
-var refreshSpecificParam;
 
 $(document).ready(function() {
     $.refreshSelect1 = function() {
@@ -12,16 +10,6 @@ $(document).ready(function() {
 
     $.refreshSelect3 = function(id) {
         $('.selectpicker#' + id + '_et').selectpicker('refresh');
-    };
-
-    $.refreshParamSelect = function() {
-        $('.selectpicker.paramchar').selectpicker('refresh');
-    };
-
-    $.refreshSpecificParam = function(char) {
-        $('.selectpicker#param_' + char + '_1').selectpicker('refresh');
-        $('.selectpicker#param_' + char + '_2').selectpicker('refresh');
-        $('.selectpicker#param_' + char + '_3').selectpicker('refresh');
     };
 
     $.refreshParamSelect2 = function() {
@@ -33,6 +21,84 @@ $(document).ready(function() {
         $('.selectpicker.growthparamchar').selectpicker('refresh');
     };
 });
+
+// ---- Parameter upgrades: one character dropdown and three number boxes ----
+// Values live in localParam (storage.js) under "param_<character>_<1|2|3>"
+// (1 = Heart, 2 = Technical, 3 = Physical), the same keys saved data already uses.
+var PARAM_MAX = 16;
+
+function getParam(char, i) {
+    var value = parseFloat(localParam.get("param_" + char.toLowerCase() + "_" + i));
+    return isNaN(value) ? 0 : value;
+}
+
+function createParamEditor() {
+    var select = document.getElementById("paramCharSelect");
+    for (let x of characters) {
+        var option = document.createElement("option");
+        option.value = x.toLowerCase();
+        option.text = x;
+        option.setAttribute("data-content", "<img src='../icons/icon_" + x.toLowerCase() + ".png' width='24' height='24' alt=''> " + x);
+        select.appendChild(option);
+    }
+
+    document.querySelectorAll(".paramInput").forEach(function(input) {
+        input.addEventListener("input", function() { onParamInput(input, false); });
+        input.addEventListener("change", function() { onParamInput(input, true); });
+    });
+}
+
+// Read a box's value: a number from 0 to PARAM_MAX in steps of 0.1, or null if it isn't one.
+function parseParamInput(input) {
+    var text = input.value.trim();
+    if (text === "") return 0;
+    var value = Number(text);
+    if (!isFinite(value) || value < 0 || value > PARAM_MAX) return null;
+    if (Math.abs(value * 10 - Math.round(value * 10)) > 1e-9) return null;
+    return Math.round(value * 10) / 10;
+}
+
+function onParamInput(input, finished) {
+    var char = document.getElementById("paramCharSelect").value;
+    var value = parseParamInput(input);
+    input.classList.toggle("is-invalid", value === null);
+    var anyInvalid = document.querySelectorAll(".paramInput.is-invalid").length > 0;
+    document.getElementById("paramInputError").style.visibility = anyInvalid ? "visible" : "hidden";
+    if (value === null || !char) return;
+
+    localParam.set("param_" + char + "_" + input.dataset.param, value);
+    if (finished && input.value.trim() === "") input.value = 0;
+
+    calcModPower();
+    calcClubPower();
+    calcEventPower();
+    calcDisplayPower();
+    calcDisplayParams();
+}
+
+// Show the selected character's saved values in the three boxes.
+function refreshParamEditor() {
+    var char = document.getElementById("paramCharSelect").value;
+    document.querySelectorAll(".paramInput").forEach(function(input) {
+        input.value = char ? getParam(char, input.dataset.param) : 0;
+        input.classList.remove("is-invalid");
+    });
+    document.getElementById("paramInputError").style.visibility = "hidden";
+}
+
+// Pick a character in the editor (used by the Growth Upgrade tab after it sets params).
+function selectParamChar(char) {
+    $("#paramCharSelect").selectpicker("val", char.toLowerCase());
+    refreshParamEditor();
+}
+
+// Keep the details button's label and arrow in step with the team table
+function syncTeamDetailsToggle() {
+    var open = $('#mainTeamTable').hasClass('open');
+    var button = document.getElementById('teamDetailsToggle');
+    button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    button.querySelector('span').textContent = open ? 'Hide card details' : 'Show card details';
+}
 
 $(document).on('changed.bs.select', 'select', function(event) {
     if ($(event.target).is("select#cards")) {
@@ -56,12 +122,8 @@ $(document).on('changed.bs.select', 'select', function(event) {
         calcClubPower();
         calcDisplayPower();
         calcDisplayParams();
-    } else if ($(event.target).is("select.paramchar")) {
-        calcModPower();
-        calcClubPower();
-        calcEventPower();
-        calcDisplayPower();
-        calcDisplayParams();
+    } else if ($(event.target).is("select#paramCharSelect")) {
+        refreshParamEditor();
     } else if ($(event.target).is("select#eventsel")) {
         displayEventBonus($(this).val());
     } else if ($(event.target).is("select#raidchars")) {
@@ -127,8 +189,10 @@ jQuery(function($) {
         }
     });
 
-    $('table').on('click', 'tr.parent .fa-chevron-down', function(){
-        $(this).closest('tbody').toggleClass('open');
+    // "Show card details" button under the team table: shows/hides the extra rows
+    $('#teamDetailsToggle').on('click', function() {
+        $('#mainTeamTable').toggleClass('open');
+        syncTeamDetailsToggle();
     });
 
     $('.charbutton').on('click', function() {
@@ -136,6 +200,7 @@ jQuery(function($) {
         // If the team details pane is open, close it
         if ($('#mainTeamTable').hasClass('open')) {
             $('#mainTeamTable').toggleClass('open');
+            syncTeamDetailsToggle();
         }
 
         if (! $('#teamSelectSection').hasClass('show')) {
@@ -236,6 +301,7 @@ function populateTeam(selection, cardId) {
 
         document.getElementById(selection + "_unit").innerHTML = cards[cardId].unit;
         document.getElementById(selection + "_type").innerHTML = cards[cardId].type;
+        updateSlotBadges(selection);
 
 
 
@@ -264,14 +330,7 @@ function fillStat(cardId) {
             document.getElementById("unitImageWrapper").removeChild(document.getElementById("unitImageWrapper").firstChild);
             document.getElementById("typeImageWrapper").removeChild(document.getElementById("typeImageWrapper").firstChild);
             document.getElementById("imgwrapper").removeChild(document.getElementById("imgwrapper").firstChild);
-            document.querySelector('input[name="cardField"]').value = "";
-            document.querySelector('input[name="heartField"]').value = "";
-            document.querySelector('input[name="techField"]').value = "";
-            document.querySelector('input[name="physField"]').value = "";
-            document.querySelector('input[name="totalField"]').value = "";
-            document.querySelector('input[name="skillField"]').value = "";
-            document.querySelector('input[name="pskillField"]').value = "";
-            document.querySelector('input[name="etField"]').value = "";
+            setPickText("", "", "", "");
             document.getElementById("addnew_heart").innerHTML = "";
             document.getElementById("addnew_tech").innerHTML = "";
             document.getElementById("addnew_phys").innerHTML = "";
@@ -281,22 +340,14 @@ function fillStat(cardId) {
     }
 
     var obj = standardArray.find(item => item.id === parseInt(cardId));
-    document.querySelector('input[name="cardField"]').value = obj.cardname;
-    document.querySelector('input[name="heartField"]').value = obj.heart;
-    document.getElementById("addnew_heart").innerHTML = obj.heart;
-    document.querySelector('input[name="techField"]').value = obj.technical;
-    document.getElementById("addnew_tech").innerHTML = obj.technical;
-    document.querySelector('input[name="physField"]').value = obj.physical;
-    document.getElementById("addnew_phys").innerHTML = obj.physical;
-    document.querySelector('input[name="totalField"]').value = parseInt(obj.heart) + parseInt(obj.technical) + parseInt(obj.physical);
-    document.getElementById("addnew_total").innerHTML = parseInt(obj.heart) + parseInt(obj.technical) + parseInt(obj.physical);
+    // Same basis as the team slot it would replace (see teamStatsFor)
+    var stats = teamStatsFor(cardId);
+    document.getElementById("addnew_heart").innerHTML = stats.heart;
+    document.getElementById("addnew_tech").innerHTML = stats.tech;
+    document.getElementById("addnew_phys").innerHTML = stats.phys;
+    document.getElementById("addnew_total").innerHTML = stats.heart + stats.tech + stats.phys;
     var skill = Math.round(obj.skill * 100);
-    document.querySelector('input[name="skillField"]').value = skill.toString() + "%";
-    document.querySelector('input[name="pskillField"]').value = obj.passive;
-    var cardIdString = cardId.toString();
-    var et = localEt.get(cardIdString) || 0;
-
-    document.querySelector('input[name="etField"]').value = et;
+    setPickText(obj.character + " - " + obj.cardname, skill.toString() + "%", obj.passive, "+" + stats.et);
 
     var img = document.createElement("img");
     img.src = "https://miyu-data.qwewqa.xyz/ondemand/card_icon/" + obj.icon.toString() + ".jpg";
@@ -308,12 +359,12 @@ function fillStat(cardId) {
     if (document.getElementById("imgwrapper").hasChildNodes()) {
         document.getElementById("imgwrapper").removeChild(document.getElementById("imgwrapper").firstChild);
     }
-    document.getElementById("imgwrapper").appendChild(img);
+    document.getElementById("imgwrapper").appendChild(wrapCardIcon(img, obj.unit, obj.type, stats.et));
     
     img = document.createElement('img');
     img.src = "../icons/icon_" + obj.character.toLowerCase() + ".png";
-    img.width = '50';
-    img.height = '50';
+    img.width = '30';
+    img.height = '30';
     img.title = obj.character
     if (document.getElementById("charImageWrapper").hasChildNodes()) {
         document.getElementById("charImageWrapper").removeChild(document.getElementById("charImageWrapper").firstChild);
@@ -341,14 +392,78 @@ function fillStat(cardId) {
     document.getElementById("typeImageWrapper").appendChild(img);
 }
 
+// ---- Card icons with unit, style and Extra Training drawn on top ----
+// Wraps a card <img> so the unit icon sits top-left, the style icon top-right and,
+// for Extra Training +1 or more, a numbered diamond bottom-right.
+function wrapCardIcon(img, unit, type, et) {
+    var wrap = document.createElement("span");
+    wrap.className = "cardIcon";
+    wrap.appendChild(img);
+    setCardIconBadges(wrap, unit, type, et);
+    return wrap;
+}
+
+function setCardIconBadges(wrap, unit, type, et) {
+    wrap.querySelectorAll(".cardIconBadge").forEach(function(b) { b.remove(); });
+    if (unit) {
+        var u = document.createElement("img");
+        u.className = "cardIconBadge cardIconUnit";
+        u.src = "../icons/icon_" + unit.toLowerCase() + ".png";
+        u.alt = "";
+        u.title = unit;
+        wrap.appendChild(u);
+    }
+    if (type) {
+        var t = document.createElement("img");
+        t.className = "cardIconBadge cardIconType";
+        t.src = "../icons/type_" + type.toLowerCase() + ".png";
+        t.alt = "";
+        t.title = type;
+        wrap.appendChild(t);
+    }
+    if (parseInt(et) >= 1) {
+        var e = document.createElement("span");
+        e.className = "cardIconBadge cardIconEt";
+        e.title = "Extra Training +" + et;
+        e.innerHTML = "<span>" + parseInt(et) + "</span>";
+        wrap.appendChild(e);
+    }
+}
+
+// Draw (or refresh) the badges on a team slot's card image from that slot's current values.
+function updateSlotBadges(selection) {
+    var img = document.getElementById(selection + "_charImage");
+    if (!img || document.getElementById(selection + "_id").innerHTML === "") return;
+    var wrap = img.parentElement;
+    if (!wrap.classList.contains("cardIcon")) {
+        wrap = document.createElement("span");
+        wrap.className = "cardIcon";
+        img.replaceWith(wrap);
+        wrap.appendChild(img);
+    }
+    setCardIconBadges(wrap,
+        document.getElementById(selection + "_unit").innerHTML,
+        document.getElementById(selection + "_type").innerHTML,
+        document.getElementById(selection + "_et").value);
+}
+
+// Fill the card picker's name and detail text
+function setPickText(name, skill, passive, et) {
+    document.getElementById("pickCardName").textContent = name;
+    document.getElementById("pickSkill").textContent = skill;
+    document.getElementById("pickPassive").textContent = passive;
+    document.getElementById("pickEt").textContent = et;
+}
+
 /*
     Generate the main card selector object
 */
 function displayCardsDropdown(arr) {
 
     var label = document.createElement("label");
-    label.innerHTML = "Choose a card to view stats: ";
+    label.innerHTML = "Choose a card:";
     label.htmlFor = "cards";
+    label.className = "form-label fw-bold d-block mb-1";
 
     if (arr.length == 0) {
         var nocard = document.createElement("label");
@@ -366,7 +481,7 @@ function displayCardsDropdown(arr) {
     select.id = "cards";
     select.classList.add("selectpicker");
     select.setAttribute("data-live-search","true");
-    select.setAttribute("data-width","fit");
+    select.setAttribute("data-width","100%");
     select.setAttribute("data-size","10");
 
     var sortObj = document.querySelector('input[name="sortOptions"]:checked');
@@ -402,7 +517,6 @@ function displayCardsDropdown(arr) {
         select.appendChild(option);
     }
 
-    select.style.paddingLeft = "10px";
     document.getElementById("cardDropdown").appendChild(label);
     document.getElementById("cardDropdown").appendChild(select);
     
@@ -512,7 +626,8 @@ function generateFilters(arr) {
     for (let x of filters) {
         if (x.checked) {
             hasFilter = true;
-            filterArray.push(o=>o.passive.includes(x.value));
+            // Card data isn't consistent about capitals ("combo Boost"), so match case-insensitively
+            filterArray.push(o=>o.passive.toLowerCase().includes(x.value.toLowerCase()));
         }
     }
 
@@ -567,59 +682,7 @@ function createCharacterFilters() {
         });
     });
 
-    // Create character param filters
-    var table = document.getElementById("paramtable");
-    let thead = table.createTHead();
-    let row = thead.insertRow();
-    var th = document.createElement("th");
-    var text = document.createTextNode("Character");
-    th.appendChild(text);
-    row.appendChild(th);
-    var th = document.createElement("th");
-    var text = document.createTextNode("Heart");
-    th.appendChild(text);
-    row.appendChild(th);
-    var th = document.createElement("th");
-    var text = document.createTextNode("Technical");
-    th.appendChild(text);
-    row.appendChild(th);
-    var th = document.createElement("th");
-    var text = document.createTextNode("Physical");
-    th.appendChild(text);
-    row.appendChild(th);
-
-    for (let x of characters) {
-        // For each character, create a new row
-        var charRow = table.insertRow();
-        charRow.insertCell().appendChild(document.createTextNode(x));
-
-        // Create param select
-        for (var i = 1; i < 4; i++) {
-            var paramSelect = document.createElement("select");
-            paramSelect.name = "param_" + x.toLowerCase() + "_" + i;
-            paramSelect.id = "param_" + x.toLowerCase() + "_" + i;
-            paramSelect.classList.add("selectpicker");
-            paramSelect.classList.add("paramchar");
-            paramSelect.setAttribute("data-live-search","true");
-            paramSelect.setAttribute("data-width","fit");
-            paramSelect.setAttribute("data-size","10");
-
-            for (var j = 0; j <= 15; j+=.1) {
-                var paramOption = document.createElement("option");
-                j = Math.round(j * 10) / 10;
-                paramOption.value = j;
-                if (j == 0) {
-                    paramOption.setAttribute("data-content","-");
-                } else {
-                    paramOption.setAttribute("data-content",j.toString() + "%");
-                }
-                
-                paramSelect.appendChild(paramOption);
-            }
-
-            charRow.insertCell().appendChild(paramSelect);
-        }
-    }
+    createParamEditor();
 }
 
 /*
@@ -646,7 +709,10 @@ function setReplaceCard(selection) {
         if (document.getElementById("imgwrapperprev").hasChildNodes()) {
             document.getElementById("imgwrapperprev").removeChild(document.getElementById("imgwrapperprev").firstChild);
         }
-        document.getElementById("imgwrapperprev").appendChild(img);
+        document.getElementById("imgwrapperprev").appendChild(wrapCardIcon(img,
+            document.getElementById(selection + "_unit").innerHTML,
+            document.getElementById(selection + "_type").innerHTML,
+            document.getElementById(selection + "_et").value));
 
         document.getElementById("addold_heart").innerHTML = heart;
         document.getElementById("addold_tech").innerHTML = tech;
@@ -798,6 +864,59 @@ function getMedleyBonus(identifier) {
 /*
     Calculate the modified card power, where modified is extra training or parameter upgrades
 */
+// Bonus power a card gets on the team: Power % (new Growth), Extra Training and the
+// character's parameter upgrades. Returns the amount added to each stat.
+function calcCardMods(heartBase, techBase, physBase, powerPercValue, et, char) {
+    var powerPerc = (parseFloat(powerPercValue) || 0) / 100;
+    var heartMod = Math.floor(heartBase * powerPerc);
+    var techMod = Math.floor(techBase * powerPerc);
+    var physMod = Math.floor(physBase * powerPerc);
+
+    var etVal = { "1": 2000, "2": 2500, "3": 3000, "4": 4500 }[String(et)] || 0;
+    if (heartBase > techBase) {
+        if (heartBase > physBase) {
+            heartMod += etVal;
+        } else {
+            physMod += etVal;
+        }
+    } else if (techBase > physBase) {
+        techMod += etVal;
+    } else {
+        physMod += etVal;
+    }
+
+    heartMod += Math.floor((heartBase + heartMod) * getParam(char, 1) / 100);
+    techMod += Math.floor((techBase + techMod) * getParam(char, 2) / 100);
+    physMod += Math.floor((physBase + physMod) * getParam(char, 3) / 100);
+
+    return { heart: heartMod, tech: techMod, phys: physMod };
+}
+
+// A card's stats as they would be on the team right now, on the same basis as the team
+// slots: Growth-adjusted base stats plus calcCardMods. If the card is already in a slot,
+// that slot's Power % and Extra Training are used (they may not be saved yet).
+function teamStatsFor(cardId) {
+    var id = String(cardId);
+    var card = cards[id];
+    var heart = parseInt(localStats.get(id + "_heart")) || card.heart;
+    var tech = parseInt(localStats.get(id + "_tech")) || card.technical;
+    var phys = parseInt(localStats.get(id + "_phys")) || card.physical;
+
+    var powerPerc = localPower.get(id + "_powerPerc") || 0;
+    var et = localEt.get(id) || 0;
+    for (let x of ["m", "s"]) {
+        for (let i = 1; i <= 4; i++) {
+            if (document.getElementById(x + i + "_id").innerHTML === id) {
+                powerPerc = document.getElementById(x + i + "_powerPerc").value;
+                et = document.getElementById(x + i + "_et").value;
+            }
+        }
+    }
+
+    var mods = calcCardMods(heart, tech, phys, powerPerc, et, card.character.toLowerCase());
+    return { heart: heart + mods.heart, tech: tech + mods.tech, phys: phys + mods.phys, et: et };
+}
+
 function calcModPower() {
 
     var types = ["m","s"];
@@ -810,61 +929,18 @@ function calcModPower() {
                 continue;
             }
 
-            var heartMod = 0;
-            var techMod = 0;
-            var physMod = 0;
+            updateSlotBadges(x + i);
 
             var heartBase = parseInt(document.getElementById(x + i + "_heartbase").innerText);
             var techBase = parseInt(document.getElementById(x + i + "_techbase").innerText);
             var physBase = parseInt(document.getElementById(x + i + "_physbase").innerText);
-
-            // Power percentage from new growth
-            var powerPerc = parseFloat(document.getElementById(x + i + "_powerPerc").value) / 100;
-            heartMod = Math.floor(heartBase * powerPerc);
-            techMod = Math.floor(techBase * powerPerc);
-            physMod = Math.floor(physBase * powerPerc);
-    
-            // Extra training
-            var et = document.getElementById(x + i + "_et").value;
-            var etVal = 0;
-    
-            switch (et) {
-                case "1":
-                    etVal = 2000;
-                    break;
-                case "2":
-                    etVal = 2500;
-                    break;
-                case "3":
-                    etVal = 3000;
-                    break;
-                case "4":
-                    etVal = 4500;
-                    break;
-                default:
-                    etVal = 0;
-            }
-
-            if (heartBase > techBase) {
-                if (heartBase > physBase) {
-                    heartMod += etVal;
-                } else {
-                    physMod += etVal;
-                }
-            } else if (techBase > physBase) {
-                techMod += etVal;
-            } else {
-                physMod += etVal;
-            }
-
-            // Get parameter upgrades
-            var char = document.getElementById(x + i + "_char").innerHTML;
-            var heartParamPerc = parseFloat(document.getElementById("param_" + char + "_1").value) / 100;
-            heartMod += Math.floor((heartBase + heartMod) * heartParamPerc);
-            var techParamPerc = parseFloat(document.getElementById("param_" + char + "_2").value) / 100;
-            techMod += Math.floor((techBase + techMod) * techParamPerc);
-            var physParamPerc = parseFloat(document.getElementById("param_" + char + "_3").value) / 100;
-            physMod += Math.floor((physBase + physMod) * physParamPerc);
+            var mods = calcCardMods(heartBase, techBase, physBase,
+                document.getElementById(x + i + "_powerPerc").value,
+                document.getElementById(x + i + "_et").value,
+                document.getElementById(x + i + "_char").innerHTML);
+            var heartMod = mods.heart;
+            var techMod = mods.tech;
+            var physMod = mods.phys;
 
             // Save modified power as base + mods
             document.getElementById(x + i + "_heartmod").innerHTML = parseInt(heartBase + heartMod);
@@ -1351,13 +1427,8 @@ function refreshTeam() {
 
 function refreshParamSelects() {
 
-    for (let x of characters) {
-        document.getElementById("param_" + x.toLowerCase() + "_1").value = 0;
-        document.getElementById("param_" + x.toLowerCase() + "_2").value = 0;
-        document.getElementById("param_" + x.toLowerCase() + "_3").value = 0;
-    }
-    
-    $.refreshParamSelect();
+    // removeData() has already emptied localParam; show the zeros in the editor
+    refreshParamEditor();
 }
 
 var units = [

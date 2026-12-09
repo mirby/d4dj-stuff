@@ -3,8 +3,22 @@ var localStats = new Map();
 var localParam = new Map();
 var localPower = new Map();
 
+// Re-draw the dropdowns after their values were set from saved data.
+function refreshRestoredPickers() {
+    $('select.selectpicker').selectpicker('refresh');
+}
+
+function recalcAll() {
+    calcModPower();
+    calcClubPower();
+    calcEventPower();
+    calcDisplayPower();
+    calcDisplayParams();
+}
+
 jQuery(function($) {
-    $(window).on("load", function() {
+    // Restore saved data as soon as the page is parsed, without waiting for every image to load.
+    (function restoreSavedData() {
 
         // Initialize any saved data
         var storage = window.localStorage;
@@ -44,9 +58,6 @@ jQuery(function($) {
                 storage.setItem("needsparampatch", "false");
             } else {
                 localParam = new Map(obj);
-                obj.forEach(function(value, key) {
-                    $("select[name=" + value[0] + "]").val(value[1]);
-                });
             }
         }
         
@@ -100,14 +111,10 @@ jQuery(function($) {
             refreshTeam();
         }
 
-        $('.selectpicker').selectpicker('refresh');
-
-        calcModPower();
-        calcClubPower();
-        calcEventPower();
-        calcDisplayPower();
-        calcDisplayParams();
-    });
+        refreshRestoredPickers();
+        refreshParamEditor();
+        recalcAll();
+    })();
 
     $('#saveData').on('click', function() {
         if ($('#teamSelectSection').hasClass('show')) {
@@ -220,13 +227,7 @@ function saveData() {
     }
     storage.setItem("et", JSON.stringify([...localEt]));
 
-    // Param info
-    for (let x of characters) {
-        for (var i = 1; i <= 3; i++) {
-            var key = "param_" + x.toLowerCase() + "_" + i;
-            localParam.set(key, document.getElementById(key).value);
-        }        
-    }
+    // Param info (the Param Upgrade editor keeps localParam up to date)
     storage.setItem("param",JSON.stringify([...localParam]));
 
     storage.setItem("totalSymp", document.getElementById("totalSymp").value);
@@ -311,7 +312,7 @@ function loadData() {
             console.log(storage.getItem("totalSymp"));
             document.getElementById("totalSymp").value = storage.getItem("totalSymp");
     
-            $('.selectpicker').selectpicker('refresh');
+            refreshRestoredPickers();
             showToast("Loaded profile " + profile + ".", "success");
         } else {
             console.log("Profile " + profile + " does not exist.");
@@ -346,15 +347,11 @@ function updateStats() {
     var paramTech = parseFloat(document.getElementById("growthParamTech").value);
     var paramPhys = parseFloat(document.getElementById("growthParamPhys").value);
 
-    document.getElementById("param_" + char + "_1").value = paramHeart;
-    document.getElementById("param_" + char + "_2").value = paramTech;
-    document.getElementById("param_" + char + "_3").value = paramPhys;
-    $.refreshSpecificParam(char);
-
     localParam.set("param_" + char + "_" + 1, paramHeart);
     localParam.set("param_" + char + "_" + 2, paramTech);
     localParam.set("param_" + char + "_" + 3, paramPhys);
     storage.setItem("param", JSON.stringify([...localParam]));
+    selectParamChar(char);
 
     heart = Math.ceil(heart / (1 + (paramHeart / 100)));
     tech = Math.ceil(tech / (1 + (paramTech / 100)));
@@ -562,7 +559,6 @@ function patchParam(obj) {
     obj.forEach(function(x) {
         for (var key in x) {
             localParam.set(key, x[key]);
-            $("select[name=" + key + "]").val(x[key]);
         }
     });
     storage.setItem("param",JSON.stringify([...localParam]));

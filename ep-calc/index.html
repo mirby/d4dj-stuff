@@ -17,7 +17,8 @@
     <script src="event.js"></script>
     <script src="storage.js"></script>
     <script src="scoring.js"></script>
-    <script src="chartData.js"></script>
+    <script src="songCharts.js"></script>
+    <script src="chartScorer.js"></script>
     <script src="growthUpgrade.js"></script>
   </head>
   <body>
@@ -40,6 +41,97 @@
         </div>
         <div id="teamSection">
             <div id="mainteam">
+                <table class="table table-bordered table-sm statTable" style="margin-bottom:5px">
+                    <thead>
+                        <tr>
+                            <th id="main_color" scope="col">Main</th>
+                            <th id="club_color" scope="col">Club</th>
+                            <th id="support_color" scope="col">Support</th>
+                            <th id="sympathy_color" scope="col">Sympathy</th>
+                            <th id="event_color" scope="col">Event</th>
+                            <th style="display:none" id="medley_color" scope="col">Medley</th>
+                            <th id="totalwo_color" scope="col">Total Power (without event)</th>
+                            <th id="total_color" scope="col">Total Power (with event)  <span class="tip tip-below"><i class="fa fa-info-circle"></i>
+                                <span class="tip-text">Only for Bingo (Battle Live) and Medley (Task Medley) events</span></span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td id="power_main"></td>
+                            <td id="power_club"></td>
+                            <td id="power_support"></td>
+                            <td id="power_sympathy"></td>
+                            <td id="power_event"></td>
+                            <td style="display:none" id="power_medley"></td>
+                            <td id="power_totalwo"></td>
+                            <td id="power_total"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table class="table table-bordered table-sm statTable" style="margin-bottom:5px">
+                    <thead>
+                        <tr>
+                            <th class="heart_color" scope="col">Total Heart</th>
+                            <th class="heart_color" scope="col">Main Team %</th>
+                            <th class="tech_color" scope="col">Total Tech</th>
+                            <th class="tech_color" scope="col">Main Team %</th>
+                            <th class="phys_color" scope="col">Total Phys</th>
+                            <th class="phys_color" scope="col">Main Team %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td id="paramtotal_heart"></td>
+                            <td id="paramtotal_heartep"></td>
+                            <td id="paramtotal_technical"></td>
+                            <td id="paramtotal_technicalep"></td>
+                            <td id="paramtotal_physical"></td>
+                            <td id="paramtotal_physicalep"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="container">
+        <span style="display:inline-block;width:250px">
+            <span class="tip">
+                <label style="padding:0px;" for="totalSymp"><b>Total Sympathy Cards Owned: <i class="fa fa-info-circle"></i></b></label>
+                <span class="tip-text">
+                    Only applies when Sympathy+ is active on the team.
+                </span>
+            </span>
+        </span>
+        <input id="totalSymp" style="text-align:right;width:50px;margin-bottom:10px" type="text" class="numberField" placeholder="0" value="0"><br>
+    </div>
+    <div id="tab-headers" class="container">
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="teamTabSection-tab" data-bs-toggle="tab" data-bs-target="#teamTabSection" type="button" role="tab" aria-controls="teamTabSection" aria-selected="true">Team</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="clubSection-tab" data-bs-toggle="tab" data-bs-target="#clubSection" type="button" role="tab" aria-controls="clubSection" aria-selected="false">Club / Event</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="paramSection-tab" data-bs-toggle="tab" data-bs-target="#paramSection" type="button" role="tab" aria-controls="paramSection" aria-selected="false">Param Upgrade</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="scoreSection-tab" data-bs-toggle="tab" data-bs-target="#scoreSection" type="button" role="tab" aria-controls="scoreSection" aria-selected="false">Scoring</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="growthSection-tab" data-bs-toggle="tab" data-bs-target="#growthSection" type="button" role="tab" aria-controls="growthSection" aria-selected="false">Growth Upgrade (Old)</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="questionSection-tab" data-bs-toggle="tab" data-bs-target="#questionSection" type="button" role="tab" aria-controls="questionSection" aria-selected="false">Help Docs</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="extraSection-tab" data-bs-toggle="tab" data-bs-target="#extraSection" type="button" role="tab" aria-controls="extraSection" aria-selected="false">Credits & Extra</button>
+            </li>
+        </ul>
+    </div>
+    <div class="tab-content container" id="tabContent">
+        <div class="tab-pane tabpane1 fade show active" id="teamTabSection" role="tabpanel" aria-labelledby="teamTabSection-tab">
                 <div class="table-responsive">
                 <table id="teamTable" class="table table-bordered align-middle" style="margin-bottom:5px">
                     <thead>
@@ -62,7 +154,7 @@
                             <td scope="col"><a id="s4_charImageWrapper" class="charbutton" role="button"></a></td>
                         </tr>
                         <tr class="parent">
-                            <th scope="row"><i class="fa fa-chevron-down"></i>  Expand</th>
+                            <th scope="row">Card</th>
                             <td id="m1_charfull"></td>
                             <td id="m2_charfull"></td>
                             <td id="m3_charfull"></td>
@@ -447,66 +539,45 @@
                     </tbody>
                 </table>
                 </div>
-                <div id="teamSelectSection" class="collapse" style="border-style:groove;padding:5px;">
+                <button type="button" id="teamDetailsToggle" class="btn btn-outline-secondary btn-sm w-100 mb-2" aria-expanded="false" aria-controls="mainTeamTable">
+                    <i class="fa fa-chevron-down"></i> <span>Show card details</span>
+                </button>
+                <div id="teamSelectSection" class="collapse cardPicker">
                     <div id="cardSection">
-                        <div>
-                            <span style="display:none" id="idToReplace"></span>
-                            <div class="row">
-                                <div class="col" style="margin-top:auto;margin-bottom:auto;" id="imgwrapperprev"></div>
-                                <div class="col col-sm-1" style="font-size:50px;font-weight:bold;margin-top:auto;margin-bottom:auto;text-align:center">></div>
-                                <div class="col" style="margin-top:auto;margin-bottom:auto;" id="imgwrapper"></div>
-                                <div class="vr" style="padding:0"></div>
-                                <div class="col col-md-4">
-                                    <table class="table align-middle">
-                                        <tbody>
-                                            <tr>
-                                                <td><img class="paramimage" src="../icons/param_heart.png" width='30' height='30'></img> Heart</td>
-                                                <td class="text-center" id="addold_heart"></td>
-                                                <td class="text-center">></td>
-                                                <td class="text-center" id="addnew_heart"></td>
-                                            </tr>
-                                            <tr>
-                                                <td><img class="paramimage" src="../icons/param_technical.png" width='30' height='30'></img> Technical</td>
-                                                <td class="text-center" id="addold_tech"></td>
-                                                <td class="text-center">></td>
-                                                <td class="text-center" id="addnew_tech"></td>
-                                            </tr>
-                                            <tr class="text-left">
-                                                <td><img class="paramimage" src="../icons/param_physical.png" width='30' height='30'></img> Physical</td>
-                                                <td class="text-center"  id="addold_phys"></td>
-                                                <td class="text-center">></td>
-                                                <td class="text-center" id="addnew_phys"></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div class="col col-md-4" style="margin-top:auto;margin-bottom:auto">
-                                    <table class="table align-middle">
-                                        <thead>
-                                            <tr>
-                                                <td colspan="3" class="text-center" style="font-weight:bold;font-size:25px;">Total Card Power</td>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td class="text-center" style="font-size:21px" id="addold_total"></td>
-                                                <td class="text-center" style="font-size:21px">></td>
-                                                <td class="text-center" style="font-size:21px" id="addnew_total"></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
+                        <span style="display:none" id="idToReplace"></span>
+                        <!-- 1. Choose a card -->
+                        <div id="cardDropdown_wrapper">
+                            <div id="cardDropdown"></div>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-2 sortsection">
+                            <span class="fw-bold">Sort by:</span>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" onclick="generateFilters(cardArray)" type="radio" name="sortOptions" id="sortOptions1" value="None" checked>
+                                <label class="form-check-label"for="sortOptions1">None</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" onclick="generateFilters(cardArray)" type="radio" name="sortOptions" id="sortOptions2" value="totalpower">
+                                <label class="form-check-label"for="sortOptions2">Total Power</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" onclick="generateFilters(cardArray)" type="radio" name="sortOptions" id="sortOptions3" value="heart">
+                                <label class="form-check-label" for="sortOptions3">Heart</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" onclick="generateFilters(cardArray)" type="radio" name="sortOptions" id="sortOptions4" value="technical">
+                                <label class="form-check-label" for="sortOptions4">Technical</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" onclick="generateFilters(cardArray)" type="radio" name="sortOptions" id="sortOptions5" value="physical">
+                                <label class="form-check-label" for="sortOptions5">Physical</label>
+                            </div>
+                            <div class="ms-auto d-flex gap-1">
+                                <a id="showFilter" class="btn btn-outline-primary btn-sm" data-bs-toggle="collapse" href="#filters" role="button" aria-expanded="false" aria-controls="filters">Show Filters</a>
+                                <a id="clearFilters" class="btn btn-outline-secondary btn-sm" role="button">Clear Filters</a>
                             </div>
                         </div>
-                        <hr style="margin-top:5px;">
-                        <div>
-                            <a id="showFilter" class="btn btn-primary" data-bs-toggle="collapse" href="#filters" role="button" aria-expanded="false" aria-controls="filters">Show Filters</a>
-                            <a id="clearFilters" class="btn btn-primary" role="button">Clear Filters</a>
-                            <a id="cancelAdd" class="btn btn-primary pull-right" role="button">Cancel</a>
-                            <a id="addToTeam" class="btn btn-primary pull-right" style="margin-right:5px;" role="button">Add To Team</a>
-                        </div>
                         <div class="collapse filters" id="filters">
-                            <hr>
+                            <hr class="my-2">
                             <div id="filter-character">
                                 <label class="filter_text"><u>Filter by unit:</u></label><br>
                             </div>
@@ -570,6 +641,18 @@
                                     <label class="filter_label" for="filter_manualUp">Manual Up</label>
                                 </div>
                                 <div class="d4dj_filter">
+                                    <input type="checkbox" onclick="generateFilters(cardArray)" id="filter_tapHealing" name="filter_tapHealing" class="filter_clear filter_passive" value="Tap Heal">
+                                    <label class="filter_label" for="filter_tapHealing">Tap Healing</label>
+                                </div>
+                                <div class="d4dj_filter">
+                                    <input type="checkbox" onclick="generateFilters(cardArray)" id="filter_comboBoost" name="filter_comboBoost" class="filter_clear filter_passive" value="Combo Boost">
+                                    <label class="filter_label" for="filter_comboBoost">Combo Boost</label>
+                                </div>
+                                <div class="d4dj_filter">
+                                    <input type="checkbox" onclick="generateFilters(cardArray)" id="filter_lifeProtect" name="filter_lifeProtect" class="filter_clear filter_passive" value="Life Protect">
+                                    <label class="filter_label" for="filter_lifeProtect">Life Protect</label>
+                                </div>
+                                <div class="d4dj_filter">
                                     <input type="checkbox" onclick="generateFilters(cardArray)" id="filter_scoreUp" name="filter_scoreUp" class="filter_clear filter_passive" value="Score Up">
                                     <label class="filter_label" for="filter_scoreUp">Score Up</label>
                                 </div>
@@ -579,177 +662,60 @@
                                 </div>
                             </div>
                         </div>
-                        <hr>
-                        <div id="cardDropdown_wrapper">
-                            <div id="cardDropdown"></div>
-                        </div>
-                        <div class="sortsection">
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" onclick="generateFilters(cardArray)" type="radio" name="sortOptions" id="sortOptions1" value="None" checked>
-                                <label class="form-check-label"for="sortOptions1">No Sort</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" onclick="generateFilters(cardArray)" type="radio" name="sortOptions" id="sortOptions2" value="totalpower">
-                                <label class="form-check-label"for="sortOptions2">Total Power</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" onclick="generateFilters(cardArray)" type="radio" name="sortOptions" id="sortOptions3" value="heart">
-                                <label class="form-check-label" for="sortOptions3">Heart</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" onclick="generateFilters(cardArray)" type="radio" name="sortOptions" id="sortOptions4" value="technical">
-                                <label class="form-check-label" for="sortOptions4">Technical</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" onclick="generateFilters(cardArray)" type="radio" name="sortOptions" id="sortOptions5" value="physical">
-                                <label class="form-check-label" for="sortOptions5">Physical</label>
-                            </div>
-                        </div>
-                        <hr>
-                        <div class="formsection">
-                            <form>
-                                <div class="row content">
-                                    <div class="col-5 col-md-2">
-                                        <label class="fieldHeader">Character: </label>
-                                        <div id="charImageWrapper"></div>
+                        <hr class="my-2">
+                        <!-- 2. Compare it with the card in that slot -->
+                        <div class="row g-3 align-items-center">
+                            <div class="col-12 col-md-auto">
+                                <div class="d-flex align-items-center justify-content-center gap-2">
+                                    <div class="text-center">
+                                        <div class="small text-body-secondary">Current</div>
+                                        <div id="imgwrapperprev"></div>
                                     </div>
-                                    <div class="col-5 col-md-2">
-                                        <label class="fieldHeader">Type: </label>
-                                        <div id="typeImageWrapper"></div>
-                                    </div>
-                                    <div class="col-5 col-md-2">
-                                        <label class="fieldHeader">Unit: </label>
-                                        <div id="unitImageWrapper"></div>
-                                    </div>
-                                    <div class="col-5 col-md-3">
-                                        <label class="fieldHeader">Skill: </label>
-                                        <input type="text" class="form-control statfield reducedstat" name="skillField" disabled>
-                                    </div>
-                                    <div class="col-5 col-md-3">
-                                        <label class="fieldHeader">Extra Training: </label>
-                                        <input type="text" class="form-control statfield reducedstat" name="etField" disabled>
-                                    </div>
-                                    <div class="w-100"></div>
-                                    <div class="col-5 col-md-6">
-                                        <label class="fieldHeader">Card Name: </label>
-                                        <input type="text" class="form-control statfield" name="cardField" disabled>
-                                    </div>
-                                    <div class="col-5 col-md-3">
-                                        <label class="fieldHeader">Passive Skill: </label>
-                                        <input type="text" class="form-control statfield" name="pskillField" disabled>
-                                    </div>
-                                    <div class="w-100"></div>
-                                    <div class="col-5 col-md-3">
-                                        <label class="fieldHeader"><img class="paramimage" src="../icons/param_heart.png" width='30' height='30'></img>Heart:</label>
-                                        <input type="text" class="form-control statfield reducedstat" name="heartField" disabled>
-                                    </div>
-                                    <div class="col-5 col-md-3">
-                                        <label class="fieldHeader"><img class="paramimage" src="../icons/param_technical.png" width='30' height='30'></img>Technical:</label>
-                                        <input type="text" class="form-control statfield reducedstat" name="techField" disabled>
-                                    </div>
-                                    <div class="col-5 col-md-3">
-                                        <label class="fieldHeader"><img class="paramimage" src="../icons/param_physical.png" width='30' height='30'></img>Physical:</label>
-                                        <input type="text" class="form-control statfield reducedstat" name="physField" disabled>
-                                    </div>
-                                    <div class="col-5 col-md-3">
-                                        <label class="fieldHeader">Total Power: </label>
-                                        <input type="text" class="form-control statfield reducedstat" name="totalField" disabled>
+                                    <div class="fs-3 text-body-secondary" aria-hidden="true">&rarr;</div>
+                                    <div class="text-center">
+                                        <div class="small text-body-secondary">New</div>
+                                        <div id="imgwrapper"></div>
                                     </div>
                                 </div>
-                            </form>
+                            </div>
+                            <div class="col-12 col-md">
+                                <div id="pickCardName" class="fw-bold fs-5 lh-sm"></div>
+                                <div class="d-flex align-items-center gap-2 my-1 pickIcons">
+                                    <span id="charImageWrapper"></span>
+                                    <span id="unitImageWrapper"></span>
+                                    <span id="typeImageWrapper"></span>
+                                </div>
+                                <div class="small">
+                                    <span class="text-body-secondary">Skill</span> <b id="pickSkill"></b>
+                                    <span class="text-body-secondary ms-2">Extra Training</span> <b id="pickEt"></b>
+                                </div>
+                                <div class="small"><span class="text-body-secondary">Passive</span> <b id="pickPassive"></b></div>
+                            </div>
+                            <div class="col-12 col-lg-5">
+                                <table class="table table-sm align-middle mb-0 pickCompare">
+                                    <thead>
+                                        <tr><th></th><th class="text-end">Current</th><th></th><th class="text-end">New</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td><img src="../icons/param_heart.png" width="20" height="20" alt=""> Heart</td><td class="text-end" id="addold_heart"></td><td class="text-center text-body-secondary">&rarr;</td><td class="text-end" id="addnew_heart"></td></tr>
+                                        <tr><td><img src="../icons/param_technical.png" width="20" height="20" alt=""> Technical</td><td class="text-end" id="addold_tech"></td><td class="text-center text-body-secondary">&rarr;</td><td class="text-end" id="addnew_tech"></td></tr>
+                                        <tr><td><img src="../icons/param_physical.png" width="20" height="20" alt=""> Physical</td><td class="text-end" id="addold_phys"></td><td class="text-center text-body-secondary">&rarr;</td><td class="text-end" id="addnew_phys"></td></tr>
+                                        <tr class="fw-bold"><td>Total Power</td><td class="text-end" id="addold_total"></td><td class="text-center text-body-secondary">&rarr;</td><td class="text-end" id="addnew_total"></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- 3. Add or cancel -->
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+                            <a id="cancelAdd" class="btn btn-outline-secondary" role="button">Cancel</a>
+                            <a id="addToTeam" class="btn btn-primary" role="button">Add To Team</a>
                         </div>
                     </div>
                 </div>
-                <table class="table table-bordered table-sm statTable" style="margin-bottom:5px">
-                    <thead>
-                        <tr>
-                            <th id="main_color" scope="col">Main</th>
-                            <th id="club_color" scope="col">Club</th>
-                            <th id="support_color" scope="col">Support</th>
-                            <th id="sympathy_color" scope="col">Sympathy</th>
-                            <th id="event_color" scope="col">Event</th>
-                            <th style="display:none" id="medley_color" scope="col">Medley</th>
-                            <th id="totalwo_color" scope="col">Total Power (without event)</th>
-                            <th id="total_color" scope="col">Total Power (with event)  <span class="tip tip-below"><i class="fa fa-info-circle"></i>
-                                <span class="tip-text">Only for Bingo (Battle Live) and Medley (Task Medley) events</span></span>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td id="power_main"></td>
-                            <td id="power_club"></td>
-                            <td id="power_support"></td>
-                            <td id="power_sympathy"></td>
-                            <td id="power_event"></td>
-                            <td style="display:none" id="power_medley"></td>
-                            <td id="power_totalwo"></td>
-                            <td id="power_total"></td>
-                        </tr>
-                    </tbody>
-                </table>
-                <table class="table table-bordered table-sm statTable" style="margin-bottom:5px">
-                    <thead>
-                        <tr>
-                            <th class="heart_color" scope="col">Total Heart</th>
-                            <th class="heart_color" scope="col">Main Team %</th>
-                            <th class="tech_color" scope="col">Total Tech</th>
-                            <th class="tech_color" scope="col">Main Team %</th>
-                            <th class="phys_color" scope="col">Total Phys</th>
-                            <th class="phys_color" scope="col">Main Team %</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td id="paramtotal_heart"></td>
-                            <td id="paramtotal_heartep"></td>
-                            <td id="paramtotal_technical"></td>
-                            <td id="paramtotal_technicalep"></td>
-                            <td id="paramtotal_physical"></td>
-                            <td id="paramtotal_physicalep"></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
         </div>
-    </div>
-    <div class="container">
-        <span style="display:inline-block;width:250px">
-            <span class="tip">
-                <label style="padding:0px;" for="totalSymp"><b>Total Sympathy Cards Owned: <i class="fa fa-info-circle"></i></b></label>
-                <span class="tip-text">
-                    Only applies when Sympathy+ is active on the team.
-                </span>
-            </span>
-        </span>
-        <input id="totalSymp" style="text-align:right;width:50px;margin-bottom:10px" type="text" class="numberField" placeholder="0" value="0"><br>
-    </div>
-    <div id="tab-headers" class="container">
-        <ul class="nav nav-tabs" id="myTab" role="tablist">
-            <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="scoreSection-tab" data-bs-toggle="tab" data-bs-target="#scoreSection" type="button" role="tab" aria-controls="scoreSection" aria-selected="false">Scoring</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="clubSection-tab" data-bs-toggle="tab" data-bs-target="#clubSection" type="button" role="tab" aria-controls="clubSection" aria-selected="false">Club / Event</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="paramSection-tab" data-bs-toggle="tab" data-bs-target="#paramSection" type="button" role="tab" aria-controls="paramSection" aria-selected="false">Param Upgrade</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="growthSection-tab" data-bs-toggle="tab" data-bs-target="#growthSection" type="button" role="tab" aria-controls="growthSection" aria-selected="false">Growth Upgrade</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="questionSection-tab" data-bs-toggle="tab" data-bs-target="#questionSection" type="button" role="tab" aria-controls="questionSection" aria-selected="false">Help Docs</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="extraSection-tab" data-bs-toggle="tab" data-bs-target="#extraSection" type="button" role="tab" aria-controls="extraSection" aria-selected="false">Credits & Extra</button>
-            </li>
-        </ul>
-    </div>
-    <div class="tab-content container" id="tabContent">
-        <div class="tab-pane tabpane1 fade show active" id="scoreSection" role="tabpabel" aria-labelledby="scoreSection-tab">
-            <div id="tab-headers2" class="sectionHeader">
-                <ul class="nav nav-pills" id="myTab2" role="tablist">
+        <div class="tab-pane tabpane1 fade" id="scoreSection" role="tabpanel" aria-labelledby="scoreSection-tab">
+            <div id="tab-headers2" class="sectionHeader mb-3">
+                <ul class="nav nav-pills gap-2" id="myTab2" role="tablist">
                     <li class="nav-item" role="presentation">
                         <button class="btn btn-outline-info active" id="calcPower-tab" data-bs-toggle="tab" data-bs-target="#calcPower" type="button" role="tab" aria-controls="calcPower" aria-selected="true">Calculate EP by Power</button>
                     </li>
@@ -759,393 +725,372 @@
                 </ul>
             </div>
             <div class="tab-content" id="tabContent2">
-                <div class="tab-pane fade show active" id="calcPower" role="tabpabel" aria-labelledby="calcPower-tab">
-                    <div id="scoreinputs" class="container">
-                        <form class="row justify-content-center p-3">
-                            <div class="col-auto">
-                                <div>
-                                    <div class="sectionHeader">
-                                        <p><b>Inputs</b></p>
+                <div class="tab-pane fade show active" id="calcPower" role="tabpanel" aria-labelledby="calcPower-tab">
+                    <form id="scoreinputs" class="row g-3" onsubmit="return false">
+                    <div class="col-12 col-xl-7">
+                        <div class="card">
+                            <div class="card-header fw-bold">Inputs</div>
+                            <div class="card-body">
+                                <div class="row g-4">
+                                <div class="col-12 col-md-6 scoreFields">
+                                    <div class="scoreRow">
+                                        <label for="powerin">Power</label>
+                                        <input type="text" class="form-control form-control-sm text-end" id="powerin" placeholder="250000" value="250000">
                                     </div>
-                                    <label style="margin-top:15px;width:150px" for="powerin">Power</label>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="powerin" placeholder="250000" value="250000"><br>
-                                    <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="tip">
-                                            <label for="power2in">Power (Event) <i class="fa fa-info-circle"></i></label>
-                                            <span class="tip-text">
-                                                If event has event bonus (Bingo and Medley), put the bigger number here.
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="powerin2" placeholder="300000" value="300000"><br>
-                                    <span style="margin-top:15px;display:inline-block;width:150px" id="powerin3label">
-                                        <span class="tip">
-                                            <label for="power3in">Power (Special Battle) <i class="fa fa-info-circle"></i></label>
-                                            <span class="tip-text">
-                                                Only used for Special Raid Lives (Solo)
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="powerin3" placeholder="400000" value="400000">
-                                    <span style="margin-top:15px;display:inline-block;width:150px" id="roomscoreinlabel">
-                                        <span class="tip">
-                                            <label for="roomscorein">Room Score <i class="fa fa-info-circle"></i></label>
-                                            <span class="tip-text">
-                                                Room score only applies to Multi-Medley calculation. Leaving it empty defaults to 4 times your Score.
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="roomscorein" placeholder="4000000">
-                                    <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="tip">
-                                            <label for="skillin">Skills <i class="fa fa-info-circle"></i></label>
-                                            <span class="tip-text">
-                                                Set the skills that will be activated in order (highest skill will be activated in the 5th slot). Note that in a real game, the skill order (except the 5th) will be random.
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="skillin" placeholder="50,50,50,50" value="50,50,50,50"><br>
-                                    <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="tip">
-                                            <label for="teambonus">Bonus % <i class="fa fa-info-circle"></i></label>
-                                            <span class="tip-text">
-                                                See image for calculating Team Bonus % (Additional 10% for double matching) <a href="../ep-calc/teambonus.jpg" target="_blank">Example</a>
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="teambonus" name="teambonus" placeholder="200" value="200"><br>
-                                    <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="tip">
-                                            <label for="paramselout">Parameter % <i class="fa fa-info-circle"></i></label>
-                                            <span class="tip-text">
-                                                See example image for calculating param bonus: <a href="../parkingcalc/parambonus_new.png" target="_blank">Example</a>
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="paramselout" placeholder="40" value="40"><br>
-                                    <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="tip">
-                                            <label for="combobonus">Combo Bonus <i class="fa fa-info-circle"></i></label>
-                                            <span class="tip-text">
-                                                Bonus EP based on max combo. 200 for EX, 160 for Hard, 100 for Normal, 40 for Easy
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="combobonus" name="combobonus" placeholder="200" value="200"><br>
-                                    <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="tip">
-                                            <label for="flatepbonus">Member EP Bonus <i class="fa fa-info-circle"></i></label>
-                                            <span class="tip-text">
-                                                Bonus EP if using event cards.
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="flatepbonus" name="flatepbonus" placeholder="0" value="0"><br>
-                                    <label style="margin-top:15px;width:150px" for="voltsel">Volts</label>
-                                    <select class="selectpicker voltselect" name="voltsel" id="voltsel" data-width="fit">
-                                        <option value="1" data-content="1">1</option>
-                                        <option value="2" data-content="2">2</option>
-                                        <option value="3" data-content="3">3</option>
-                                        <option value="4" data-content="4">4</option>
-                                        <option value="5" data-content="5" selected>5</option>
-                                    </select><br>
-                                    <label style="margin-top:15px;width:150px" for="eventsel">Event</label>
-                                    <select class="selectpicker voltselect" name="eventsel" id="eventsel" data-width="fit">
-                                        <option value="poker" data-content="Poker">Poker</option>
-                                        <option value="bingo" data-content="Bingo">Bingo</option>
-                                        <option value="medley" data-content="Medley">Medley</option>
-                                        <option value="slots" data-content="Slots">Slots</option>
-                                        <option value="raid" data-content="Raid">Raid</option>
-                                    </select><br>
-                                    <div class="sectionHeader">
-                                        <p><b>Passive Skills</b></p>
+                                    <div class="scoreRow">
+                                        <span class="tip"><label for="powerin2">Power (Event) <i class="fa fa-info-circle"></i></label><span class="tip-text">If event has event bonus (Bingo and Medley), put the bigger number here.</span></span>
+                                        <input type="text" class="form-control form-control-sm text-end" id="powerin2" placeholder="300000" value="300000">
                                     </div>
-                                    <label style="margin-top:15px;width:150px" for="pass_gt">Groovy Score %</label>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="pass_gt" placeholder="0" value="0"><br>
-                                    <label style="margin-top:15px;width:150px" for="pass_life">Life Boost %</label>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="pass_life" placeholder="0" value="0"><br>
-                                    <label style="margin-top:15px;width:150px" for="pass_auto">Auto Up %</label>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="pass_auto" placeholder="0" value="0"><br>
-                                    <label style="margin-top:15px;width:150px" for="pass_manual">Manual Up %</label>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="pass_manual" placeholder="0" value="0"><br>
-                                    <label style="margin-top:15px;width:150px" for="pass_scoreup">Score Up %</label>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="pass_scoreup" placeholder="0" value="0"><br>
-                                    <label style="margin-top:15px;width:150px" for="pass_skilldur">Skill Duration %</label>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="pass_skilldur" placeholder="0" value="0"><br>
+                                    <div class="scoreRow" id="powerin3Row">
+                                        <span class="tip"><label for="powerin3">Power (Special Battle) <i class="fa fa-info-circle"></i></label><span class="tip-text">Only used for Special Raid Lives (Solo)</span></span>
+                                        <input type="text" class="form-control form-control-sm text-end" id="powerin3" placeholder="400000" value="400000">
+                                    </div>
+                                    <div class="scoreRow" id="roomscoreinRow">
+                                        <span class="tip"><label for="roomscorein">Room Score <i class="fa fa-info-circle"></i></label><span class="tip-text">Room score only applies to Multi-Medley calculation. Leaving it empty defaults to 4 times your Score.</span></span>
+                                        <input type="text" class="form-control form-control-sm text-end" id="roomscorein" placeholder="4000000">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <span class="tip"><label for="skillin">Skills <i class="fa fa-info-circle"></i></label><span class="tip-text">Set the skills that will be activated in order (highest skill will be activated in the 5th slot). Note that in a real game, the skill order (except the 5th) will be random. 80% skills last 6.75s and others 9s; to set a different duration write e.g. 60x10.</span></span>
+                                        <input type="text" class="form-control form-control-sm text-end" id="skillin" placeholder="50,50,50,50" value="50,50,50,50">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <span class="tip"><label for="teambonus">Bonus % <i class="fa fa-info-circle"></i></label><span class="tip-text">See image for calculating Team Bonus % (Additional 10% for double matching) <a href="../ep-calc/teambonus.jpg" target="_blank">Example</a></span></span>
+                                        <input type="text" class="form-control form-control-sm text-end" id="teambonus" name="teambonus" placeholder="200" value="200">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <span class="tip"><label for="paramselout">Parameter % <i class="fa fa-info-circle"></i></label><span class="tip-text">See example image for calculating param bonus: <a href="../parkingcalc/parambonus_new.png" target="_blank">Example</a></span></span>
+                                        <input type="text" class="form-control form-control-sm text-end" id="paramselout" placeholder="40" value="40">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <span class="tip"><label for="combobonus">Combo Bonus <i class="fa fa-info-circle"></i></label><span class="tip-text">Bonus EP based on max combo. 200 for EX, 160 for Hard, 100 for Normal, 40 for Easy</span></span>
+                                        <input type="text" class="form-control form-control-sm text-end" id="combobonus" name="combobonus" placeholder="200" value="200">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <span class="tip"><label for="flatepbonus">Member EP Bonus <i class="fa fa-info-circle"></i></label><span class="tip-text">Bonus EP if using event cards.</span></span>
+                                        <input type="text" class="form-control form-control-sm text-end" id="flatepbonus" name="flatepbonus" placeholder="0" value="0">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <label for="voltsel">Volts</label>
+                                        <div>
+                                        <select class="selectpicker voltselect" name="voltsel" id="voltsel" data-width="fit">
+                                            <option value="1" data-content="1">1</option>
+                                            <option value="2" data-content="2">2</option>
+                                            <option value="3" data-content="3">3</option>
+                                            <option value="4" data-content="4">4</option>
+                                            <option value="5" data-content="5" selected>5</option>
+                                        </select>
+                                        </div>
+                                    </div>
+                                    <div class="scoreRow">
+                                        <label for="eventsel">Event</label>
+                                        <div>
+                                        <select class="selectpicker voltselect" name="eventsel" id="eventsel" data-width="fit">
+                                            <option value="poker" data-content="Poker" selected>Poker</option>
+                                            <option value="bingo" data-content="Bingo">Bingo</option>
+                                            <option value="medley" data-content="Medley">Medley</option>
+                                            <option value="slots" data-content="Slots">Slots</option>
+                                            <option value="raid" data-content="Raid">Raid</option>
+                                        </select>
+                                        </div>
+                                    </div>
+                                    <div class="scoreRow" id="songRow">
+                                        <span class="tip"><label for="songsel">Song <i class="fa fa-info-circle"></i></label><span class="tip-text">Expert chart used for the score. Medley events always use Direct Drive x4.</span></span>
+                                        <div>
+                                        <select class="selectpicker voltselect" name="songsel" id="songsel" data-width="fit"></select>
+                                        </div>
+                                    </div>
+                                    <div class="scoreRow" id="medleySongRow" style="display:none">
+                                        <span>Song</span>
+                                        <span class="text-body-secondary">Direct Drive x4</span>
+                                    </div>
                                 </div>
-                                <div class="calcbutton">
+                                <div class="col-12 col-md-6 scoreFields">
+                                    <div class="fw-bold mb-1">Passive Skills</div>
+                                    <div class="scoreRow">
+                                        <label for="pass_gt">Groovy Score %</label>
+                                        <input type="text" class="form-control form-control-sm text-end" id="pass_gt" placeholder="0" value="0">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <label for="pass_life">Life Boost %</label>
+                                        <input type="text" class="form-control form-control-sm text-end" id="pass_life" placeholder="0" value="0">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <label for="pass_auto">Auto Boost %</label>
+                                        <input type="text" class="form-control form-control-sm text-end" id="pass_auto" placeholder="0" value="0">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <label for="pass_manual">Manual Up %</label>
+                                        <input type="text" class="form-control form-control-sm text-end" id="pass_manual" placeholder="0" value="0">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <label for="pass_tapheal">Tap Healing %</label>
+                                        <input type="text" class="form-control form-control-sm text-end" id="pass_tapheal" placeholder="0" value="0">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <label for="pass_combo">Combo Boost %</label>
+                                        <input type="text" class="form-control form-control-sm text-end" id="pass_combo" placeholder="0" value="0">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <span class="tip"><label for="pass_longcombo">Combo Boost 500+ % <i class="fa fa-info-circle"></i></label><span class="tip-text">Extra Combo Boost bonus from 500 combo: 2% for 4&#9733; cards, 1% for 3&#9733;. Import Team fills this in.</span></span>
+                                        <input type="text" class="form-control form-control-sm text-end" id="pass_longcombo" placeholder="0" value="0">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <label for="pass_lifeprotect">Life Protect %</label>
+                                        <input type="text" class="form-control form-control-sm text-end" id="pass_lifeprotect" placeholder="0" value="0">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <label for="pass_scoreup">Score Up %</label>
+                                        <input type="text" class="form-control form-control-sm text-end" id="pass_scoreup" placeholder="0" value="0">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <label for="pass_skilldur">Skill Duration %</label>
+                                        <input type="text" class="form-control form-control-sm text-end" id="pass_skilldur" placeholder="0" value="0">
+                                    </div>
+                                </div>
+                                </div>
+                                <div class="d-flex gap-2 mt-3">
                                     <a id="calculateteam" class="btn btn-primary" role="button">Calculate EP</a>
-                                    <a id="importteam" class="btn btn-primary pull-right" role="button">Import Team</a>
+                                    <a id="importteam" class="btn btn-outline-primary" role="button">Import Team</a>
                                 </div>
                             </div>
-                            <div class="vr" style="padding:0"></div>
-                            <div class="col-auto">
-                                <div>
-                                    <div class="sectionHeader">
-                                        <p>Output</p>
-                                    </div>
-                                    <div id="scoreoutputs">
-                                        <div style="width:400px;max-width:100%;">
-                                            <table id="outputtable" style="width:100%;">
-                                                <tbody id="outputtbody" style="line-height:2;">
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
+                        </div>
                     </div>
+                    <div class="col-12 col-xl-5">
+                        <div class="card h-100">
+                            <div class="card-header fw-bold">Output</div>
+                            <div class="card-body">
+                                <div id="scoreoutputs">
+                                    <table id="outputtable" class="table table-sm mb-0 scoreOutput">
+                                        <tbody id="outputtbody"></tbody>
+                                    </table>
+                                    <div class="small text-body-secondary scoreOutputEmpty">Press Calculate EP to see results.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    </form>
                 </div>
-                <div class="tab-pane fade" id="calcScore" role="tabpabel" aria-labelledby="calcScore-tab">
-                    <div id="scoreinputs2" class="container">
-                        <form class="row justify-content-center p-3">
-                            <div class="col-auto">
-                                <div>
-                                    <div class="sectionHeader">
-                                        <p>Inputs</p>
+                <div class="tab-pane fade" id="calcScore" role="tabpanel" aria-labelledby="calcScore-tab">
+                    <form id="scoreinputs2" class="row g-3" onsubmit="return false">
+                    <div class="col-12 col-xl-7">
+                        <div class="card">
+                            <div class="card-header fw-bold">Inputs</div>
+                            <div class="card-body">
+                                <div class="scoreFields scoreFieldsNarrow">
+                                    <div class="scoreRow">
+                                        <label for="scorein">Score</label>
+                                        <input type="text" class="form-control form-control-sm text-end" id="scorein" placeholder="1000000" value="1000000">
                                     </div>
-                                    <label style="margin-top:15px;width:150px" for="scorein">Score</label>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="scorein" placeholder="1000000" value="1000000"><br>
-                                    <span style="margin-top:15px;display:inline-block;width:150px" id="roomscorein2label">
-                                        <span class="tip">
-                                            <label for="roomscorein2">Room Score <i class="fa fa-info-circle"></i></label>
-                                            <span class="tip-text">
-                                                Room score only applies to Multi-Medley calculation. Leaving it empty defaults to 4 times your Score.
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="roomscorein2" placeholder="4000000">
-                                    <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="tip">
-                                            <label for="teambonus2">Bonus % <i class="fa fa-info-circle"></i></label>
-                                            <span class="tip-text">
-                                                See image for calculating Team Bonus % (Additional 10% for double matching) <a href="../ep-calc/teambonus.jpg" target="_blank">Example</a>
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="teambonus2" name="teambonus2" placeholder="200" value="200"><br>
-                                    <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="tip">
-                                            <label for="paramselout2">Parameter % <i class="fa fa-info-circle"></i></label>
-                                            <span class="tip-text">
-                                                See example image for calculating param bonus: <a href="../parkingcalc/parambonus_new.png" target="_blank">Example</a>
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="paramselout2" placeholder="40" value="40"><br>
-                                    <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="tip">
-                                            <label for="combobonus2">Combo Bonus <i class="fa fa-info-circle"></i></label>
-                                            <span class="tip-text">
-                                                Bonus EP based on max combo. 200 for EX, 160 for Hard, 100 for Normal, 40 for Easy
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="combobonus2" name="combobonus2" placeholder="200" value="200"><br>
-                                    <span style="margin-top:15px;display:inline-block;width:150px">
-                                        <span class="tip">
-                                            <label for="flatepbonus2">Member EP Bonus <i class="fa fa-info-circle"></i></label>
-                                            <span class="tip-text">
-                                                Bonus EP if using event cards.
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <input style="text-align:right;width:150px" type="text" class="form-control" id="flatepbonus2" name="flatepbonus2" placeholder="0" value="0"><br>
-                                    <label style="margin-top:15px;width:150px" for="voltsel2">Volts</label>
-                                    <select class="selectpicker voltselect" name="voltsel2" id="voltsel2" data-width="fit">
-                                        <option value="1" data-content="1">1</option>
-                                        <option value="2" data-content="2">2</option>
-                                        <option value="3" data-content="3">3</option>
-                                        <option value="4" data-content="4">4</option>
-                                        <option value="5" data-content="5" selected>5</option>
-                                    </select><br>
-                                    <label style="margin-top:15px;width:150px" for="eventsel2">Event</label>
-                                    <select class="selectpicker voltselect" name="eventsel2" id="eventsel2" data-width="fit">
-                                        <option value="poker" data-content="Poker">Poker</option>
-                                        <option value="bingo" data-content="Bingo">Bingo</option>
-                                        <option value="medley" data-content="Medley">Medley</option>
-                                        <option value="slots" data-content="Slots">Slots</option>
-                                        <option value="raid" data-content="Raid">Raid</option>
-                                    </select><br>
-                                </div>
-                                <div class="calcbutton">
-                                    <a id="calculatescore" class="btn btn-primary" role="button">Calculate EP</a>
-                                    <a id="importteam2" class="btn btn-primary pull-right" role="button">Import Team</a>
-                                </div>
-                            </div>
-                            <div class="vr" style="padding:0"></div>
-                            <div class="col-auto">
-                                <div>
-                                    <div class="sectionHeader">
-                                        <p>Output</p>
+                                    <div class="scoreRow" id="roomscorein2Row">
+                                        <span class="tip"><label for="roomscorein2">Room Score <i class="fa fa-info-circle"></i></label><span class="tip-text">Room score only applies to Multi-Medley calculation. Leaving it empty defaults to 4 times your Score.</span></span>
+                                        <input type="text" class="form-control form-control-sm text-end" id="roomscorein2" placeholder="4000000">
                                     </div>
-                                    <div id="scoreoutputs2">
-                                        <div style="width:400px;max-width:100%;">
-                                            <table id="outputtable2" style="width:100%;">
-                                                <tbody id="outputtbody2" style="line-height:2;">
-                                                </tbody>
-                                            </table>
+                                    <div class="scoreRow">
+                                        <span class="tip"><label for="teambonus2">Bonus % <i class="fa fa-info-circle"></i></label><span class="tip-text">See image for calculating Team Bonus % (Additional 10% for double matching) <a href="../ep-calc/teambonus.jpg" target="_blank">Example</a></span></span>
+                                        <input type="text" class="form-control form-control-sm text-end" id="teambonus2" name="teambonus2" placeholder="200" value="200">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <span class="tip"><label for="paramselout2">Parameter % <i class="fa fa-info-circle"></i></label><span class="tip-text">See example image for calculating param bonus: <a href="../parkingcalc/parambonus_new.png" target="_blank">Example</a></span></span>
+                                        <input type="text" class="form-control form-control-sm text-end" id="paramselout2" placeholder="40" value="40">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <span class="tip"><label for="combobonus2">Combo Bonus <i class="fa fa-info-circle"></i></label><span class="tip-text">Bonus EP based on max combo. 200 for EX, 160 for Hard, 100 for Normal, 40 for Easy</span></span>
+                                        <input type="text" class="form-control form-control-sm text-end" id="combobonus2" name="combobonus2" placeholder="200" value="200">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <span class="tip"><label for="flatepbonus2">Member EP Bonus <i class="fa fa-info-circle"></i></label><span class="tip-text">Bonus EP if using event cards.</span></span>
+                                        <input type="text" class="form-control form-control-sm text-end" id="flatepbonus2" name="flatepbonus2" placeholder="0" value="0">
+                                    </div>
+                                    <div class="scoreRow">
+                                        <label for="voltsel2">Volts</label>
+                                        <div>
+                                        <select class="selectpicker voltselect" name="voltsel2" id="voltsel2" data-width="fit">
+                                            <option value="1" data-content="1">1</option>
+                                            <option value="2" data-content="2">2</option>
+                                            <option value="3" data-content="3">3</option>
+                                            <option value="4" data-content="4">4</option>
+                                            <option value="5" data-content="5" selected>5</option>
+                                        </select>
+                                        </div>
+                                    </div>
+                                    <div class="scoreRow">
+                                        <label for="eventsel2">Event</label>
+                                        <div>
+                                        <select class="selectpicker voltselect" name="eventsel2" id="eventsel2" data-width="fit">
+                                            <option value="poker" data-content="Poker" selected>Poker</option>
+                                            <option value="bingo" data-content="Bingo">Bingo</option>
+                                            <option value="medley" data-content="Medley">Medley</option>
+                                            <option value="slots" data-content="Slots">Slots</option>
+                                            <option value="raid" data-content="Raid">Raid</option>
+                                        </select>
                                         </div>
                                     </div>
                                 </div>
+                                <div class="d-flex gap-2 mt-3">
+                                    <a id="calculatescore" class="btn btn-primary" role="button">Calculate EP</a>
+                                    <a id="importteam2" class="btn btn-outline-primary" role="button">Import Team</a>
+                                </div>
                             </div>
-                        </form>
+                        </div>
                     </div>
+                    <div class="col-12 col-xl-5">
+                        <div class="card h-100">
+                            <div class="card-header fw-bold">Output</div>
+                            <div class="card-body">
+                                <div id="scoreoutputs2">
+                                    <table id="outputtable2" class="table table-sm mb-0 scoreOutput">
+                                        <tbody id="outputtbody2"></tbody>
+                                    </table>
+                                    <div class="small text-body-secondary scoreOutputEmpty">Press Calculate EP to see results.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    </form>
                 </div>
             </div>
             <hr>
         </div>
-        <div class="tab-pane tabpane1 fade" id="clubSection" role="tabpabel" aria-labelledby="clubSection-tab">
-            <div class="sectionHeader">
-                <h4>Club Items</h4>
-                <label><b>Important Note:</b> Some club item types may not yet exist, or you may not yet own them. Check your club to be sure.</label>
+        <div class="tab-pane tabpane1 fade" id="clubSection" role="tabpanel" aria-labelledby="clubSection-tab">
+            <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 sectionHeader mb-2">
+                <div>
+                    <h4 class="mb-1">Club Items</h4>
+                    <div class="small text-body-secondary">Some club item types may not exist yet, or you may not own them. Check your club to be sure.</div>
+                </div>
+                <div id="club-auto-div" class="text-end">
+                    <a id="autoClub" class="btn btn-outline-primary btn-sm" role="button">Auto Club Items</a>
+                    <div class="small text-body-secondary">Picks items to suit your main team; you might not own them all</div>
+                </div>
             </div>
-            <div>
-                <form>
-                    <div class="row">
-                        <div class="selectDiv col-5 col-sm-3">
-                            <label>Display:</label>
-                            <div id="club-display-div"></div>
-                        </div>
-                        <div class="selectDiv col-5 col-sm-3">
-                            <label>DJ Booth:</label>
-                            <div id="club-djbooth-div"></div>
-                        </div>
-                        <div class="selectDiv col-5 col-sm-3">
-                            <label>Disc L:</label>
-                            <div id="club-discl-div"></div>
-                        </div>
-                        <div class="selectDiv col-5 col-sm-3">
-                            <label>Disc R:</label>
-                            <div id="club-discr-div"></div>
-                        </div>
-                        <div class="w-100"></div>
-                        <div class="selectDiv col-5 col-sm-3">
-                            <label>Front:</label>
-                            <div id="club-front-div"></div>
-                        </div>
-                        <div class="selectDiv col-5 col-sm-3">
-                            <label">Side:</label>
-                            <div id="club-side-div"></div>
-                        </div>
-                        <div class="selectDiv col-5 col-sm-3">
-                            <label">Back:</label>
-                            <div id="club-back-div"></div>
-                        </div>
-                        <div class="selectDiv col-5 col-sm-3">
-                            <label>Frame:</label>
-                            <div id="club-frame-div"></div>
-                        </div>
-                        <div class="w-100"></div>
-                        <div class="selectDiv col-5 col-sm-3">
-                            <label>Light:</label>
-                            <div id="club-light-div"></div>
-                        </div>
-                        <div class="selectDiv col-5 col-sm-3">
-                            <label>Accessory:</label>
-                            <div id="club-accessory-div"></div>
-                        </div>
-                        <div class="selectDiv col-5 col-sm-3">
-                            <label>Decoration:</label>
-                            <div id="club-decoration-div"></div>
-                        </div>
-                        <div class="selectDiv col-5 col-sm-3">
-                            <label>Frameline:</label>
-                            <div id="club-frameline-div"></div>
-                        </div>
-                        <div class="w-100"></div>
-                        <div class="selectDiv col-5 col-sm-3">
-                            <label>Decoration R/L:</label>
-                            <div id="club-outframe-div"></div>
-                        </div>
-                        <div class="selectDiv col-5 col-sm-3">
-                            <label>(Warning - You might not own all items)</label>
-                            <div id="club-auto-div">
-                                <a id="autoClub" class="btn btn-primary" role="button">Auto Club Items</a>
-                            </div>
-                        </div>
-                            
+            <form>
+                <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-4 g-2 clubGrid">
+                    <div class="col">
+                        <label class="form-label small fw-bold mb-1">Display</label>
+                        <div id="club-display-div"></div>
                     </div>
-                </form>
-            </div>
+                    <div class="col">
+                        <label class="form-label small fw-bold mb-1">DJ Booth</label>
+                        <div id="club-djbooth-div"></div>
+                    </div>
+                    <div class="col">
+                        <label class="form-label small fw-bold mb-1">Disc L</label>
+                        <div id="club-discl-div"></div>
+                    </div>
+                    <div class="col">
+                        <label class="form-label small fw-bold mb-1">Disc R</label>
+                        <div id="club-discr-div"></div>
+                    </div>
+                    <div class="col">
+                        <label class="form-label small fw-bold mb-1">Front</label>
+                        <div id="club-front-div"></div>
+                    </div>
+                    <div class="col">
+                        <label class="form-label small fw-bold mb-1">Side</label>
+                        <div id="club-side-div"></div>
+                    </div>
+                    <div class="col">
+                        <label class="form-label small fw-bold mb-1">Back</label>
+                        <div id="club-back-div"></div>
+                    </div>
+                    <div class="col">
+                        <label class="form-label small fw-bold mb-1">Frame</label>
+                        <div id="club-frame-div"></div>
+                    </div>
+                    <div class="col">
+                        <label class="form-label small fw-bold mb-1">Light</label>
+                        <div id="club-light-div"></div>
+                    </div>
+                    <div class="col">
+                        <label class="form-label small fw-bold mb-1">Accessory</label>
+                        <div id="club-accessory-div"></div>
+                    </div>
+                    <div class="col">
+                        <label class="form-label small fw-bold mb-1">Decoration</label>
+                        <div id="club-decoration-div"></div>
+                    </div>
+                    <div class="col">
+                        <label class="form-label small fw-bold mb-1">Frameline</label>
+                        <div id="club-frameline-div"></div>
+                    </div>
+                    <div class="col">
+                        <label class="form-label small fw-bold mb-1">Decoration R/L</label>
+                        <div id="club-outframe-div"></div>
+                    </div>
+                </div>
+            </form>
             <hr>
             <div id="eventsection">
-                <div>
-                    <h4>Event</h4>
-                </div>
-                <div id="eventselector_wrapper"></div>
-                <div id="eventdisplay">
-                    <div style="margin-top:2rem;margin-bottom:2rem;">
-                        <div style="max-width:612px;margin-left:auto;margin-right:auto;">
-                            <div id="eventimg_wrapper"></div>
-                        </div>
+                <h4>Event</h4>
+                <div id="eventselector_wrapper" class="mb-3"></div>
+                <div id="eventdisplay" class="row g-3 align-items-start">
+                    <div class="col-12 col-lg-6">
+                        <div id="eventimg_wrapper"></div>
                     </div>
-                    <div style="max-width:600px;margin-left:auto;margin-right:auto;">
-                        <table style="width:100%;">
-                            <tbody style="line-height:2;">
+                    <div class="col-12 col-lg-6">
+                        <table class="table table-sm align-middle mb-0 eventTable">
+                            <tbody>
                                 <tr style="display:none" id="eventid">
                                 </tr>
                                 <tr>
-                                    <td style="padding-top:5px;padding-bottom:5px;">Name:</td>
-                                    <td style="padding-top:5px;padding-bottom:5px;text-align:right;" colspan="2">
-                                        <b><div id="eventname"></div></b>
+                                    <td class="text-body-secondary">Name</td>
+                                    <td class="text-end">
+                                        <div id="eventname" class="fw-bold"></div>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td style="padding-top:5px;padding-bottom:5px;">Members:</td>
-                                    <td style="padding-top:5px;padding-bottom:5px;text-align:right;" colspan="2">
+                                    <td class="text-body-secondary">Members</td>
+                                    <td class="text-end">
                                         <div id="eventmembers"></div>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td style="padding-top:5px;padding-bottom:5px;">Type:</td>
-                                    <td style="padding-top:5px;padding-bottom:5px;text-align:right;" colspan="2">
+                                    <td class="text-body-secondary">Type</td>
+                                    <td class="text-end">
                                         <div id="eventtype"></div>
                                     </td>
                                 </tr>
                                 <tr style="display:none" id="eventstyleval">
                                 </tr>
                                 <tr>
-                                    <td style="padding-top:5px;padding-bottom:5px;">Style:</td>
-                                    <td style="padding-top:5px;padding-bottom:5px;text-align:right;" colspan="2">
+                                    <td class="text-body-secondary">Style</td>
+                                    <td class="text-end">
                                         <div id="eventstyle"></div>
                                     </td>
                                 </tr>
                                 <tr style="display:none" id="eventparamval"></tr>
                                 <tr>
-                                    <td style="padding-top:5px;padding-bottom:5px;">Target Param:</td>
-                                    <td style="padding-top:5px;padding-bottom:5px;text-align:right;" colspan="2">
+                                    <td class="text-body-secondary">Target Param</td>
+                                    <td class="text-end">
                                         <div id="eventparam"></div>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td style="padding-top:5px;padding-bottom:5px;">Extra Matching Bonus?</td>
-                                    <td style="padding-top:5px;padding-bottom:5px;text-align:right;" colspan="2">
+                                    <td class="text-body-secondary">Extra Matching Bonus?</td>
+                                    <td class="text-end">
                                         <div id="eventbonus"></div>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td style="padding-top:5px;padding-bottom:5px;">Combo Bonus?</td>
-                                    <td style="padding-top:5px;padding-bottom:5px;text-align:right;" colspan="2">
+                                    <td class="text-body-secondary">Combo Bonus?</td>
+                                    <td class="text-end">
                                         <div id="eventcombobonus"></div>
                                     </td>
                                 </tr>
                                 <tr style="display:none" id="medleycharselect">
-                                    <td style="padding-top:5px;padding-bottom:5px;">Task Medley Bonus Char</td>
-                                    <td style="padding-top:5px;padding-bottom:5px;text-align:right;" colspan="2">
+                                    <td class="text-body-secondary">Task Medley Bonus Char</td>
+                                    <td class="text-end">
                                         <span id="eventmedleychar"></span>
                                     </td>
                                 </tr>
                                 <tr style="display:none" id="raidcharselect">
-                                    <td style="padding-top:5px;padding-bottom:5px;">Support Room Char</td>
-                                    <td style="padding-top:5px;padding-bottom:5px;text-align:right;" colspan="2">
+                                    <td class="text-body-secondary">Support Room Char</td>
+                                    <td class="text-end">
                                         <span id="eventraidchar"></span>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td style="padding-top:5px;padding-bottom:5px;">More Details</td>
-                                    <td style="padding-top:5px;padding-bottom:5px;text-align:right;" colspan="2">
+                                    <td class="text-body-secondary">More Details</td>
+                                    <td class="text-end">
                                         <div id="eventdetails"></div>
                                     </td>
                                 </tr>
@@ -1160,14 +1105,43 @@
             <div class="sectionHeader">
                 <h4>Parameter Upgrades</h4>
             </div>
-            <div id="paramChar">
-                <div class="table-responsive"><table id="paramtable" class="table table-bordered"></table></div>
+            <div id="paramChar" class="paramEditor">
+                <p class="text-body-secondary mb-2">Pick a character, then enter their Heart, Technical and Physical parameter bonus (0 to 16.0%). Changes apply to the team right away; press Save Profile to keep them.</p>
+                <div class="mb-3">
+                    <label class="form-label fw-bold d-block" for="paramCharSelect">Character</label>
+                    <select class="selectpicker" id="paramCharSelect" data-live-search="true" data-width="fit" data-size="10"></select>
+                </div>
+                <div class="d-flex flex-wrap gap-3">
+                    <div>
+                        <label class="form-label fw-bold" for="paramInput_1"><img class="paramimage" src="../icons/param_heart.png" width="30" height="30" alt=""> Heart</label>
+                        <div class="input-group paramInputGroup">
+                            <input id="paramInput_1" data-param="1" class="form-control paramInput" type="number" inputmode="decimal" min="0" max="16" step="0.1" value="0">
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label fw-bold" for="paramInput_2"><img class="paramimage" src="../icons/param_technical.png" width="30" height="30" alt=""> Technical</label>
+                        <div class="input-group paramInputGroup">
+                            <input id="paramInput_2" data-param="2" class="form-control paramInput" type="number" inputmode="decimal" min="0" max="16" step="0.1" value="0">
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label fw-bold" for="paramInput_3"><img class="paramimage" src="../icons/param_physical.png" width="30" height="30" alt=""> Physical</label>
+                        <div class="input-group paramInputGroup">
+                            <input id="paramInput_3" data-param="3" class="form-control paramInput" type="number" inputmode="decimal" min="0" max="16" step="0.1" value="0">
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="paramInputError" class="invalid-feedback d-block" style="visibility:hidden">Enter a number from 0 to 16.0, in steps of 0.1.</div>
             </div>
         </div>
         <div class="tab-pane tabpane1 fade" id="growthSection" role="tabpabel" aria-labelledby="growthSection-tab">
             <div class="sectionHeader">
                 <h4>Growth Upgrades</h4>
             </div>
+            <p class="text-body-secondary mb-2">Use this if you have cards that were powered up using the old Growth mode. If you have updated them using the modern Growth Live mode, you can reset stats for that card.</p>
             <div id="growthDropdown_wrapper">
                 <div id="growthDropdown"></div>
             </div>

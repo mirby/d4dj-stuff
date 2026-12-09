@@ -105,63 +105,28 @@ function showMedleyPowerElements() {
 }
 
 function showMedleyUIElements() {
-    document.getElementById("roomscoreinlabel").style.display = "inline-block";
-    document.getElementById("roomscorein").style.display = "inline-block";
-    document.getElementById("roomscorein2label").style.display = "inline-block";
-    document.getElementById("roomscorein2").style.display = "inline-block";
-
-    var brs = document.getElementsByClassName("medleyBreak");
-    while (brs.length) {
-        brs[0].parentNode.removeChild(brs[0]);
-    }
-
-    var br = document.createElement("br");
-    br.classList.add("medleyBreak");
-    document.getElementById("roomscorein").insertAdjacentElement("afterend", br);
-    br = document.createElement("br");
-    br.classList.add("medleyBreak");
-    document.getElementById("roomscorein2").insertAdjacentElement("afterend", br);
+    // Scoring tab: Room Score fields
+    document.getElementById("roomscoreinRow").style.display = "";
+    document.getElementById("roomscorein2Row").style.display = "";
 }
 
 function hideMedleyElements() {
     document.getElementById("medleycharselect").style.display = "none";
     document.getElementById("medley_color").style.display = "none";
     document.getElementById("power_medley").style.display = "none";
-    document.getElementById("roomscoreinlabel").style.display = "none";
-    document.getElementById("roomscorein").style.display = "none";
-    document.getElementById("roomscorein2label").style.display = "none";
-    document.getElementById("roomscorein2").style.display = "none";
-
-    var brs = document.getElementsByClassName("medleyBreak");
-    while (brs.length) {
-        brs[0].parentNode.removeChild(brs[0]);
-    }
+    document.getElementById("roomscoreinRow").style.display = "none";
+    document.getElementById("roomscorein2Row").style.display = "none";
 }
 
 function showRaidElements() {
-    document.getElementById("powerin3label").style.display = "inline-block";
-    document.getElementById("powerin3").style.display = "inline-block";
+    // Scoring tab: Power (Special Battle) field
+    document.getElementById("powerin3Row").style.display = "";
     document.getElementById("raidcharselect").style.display = "table-row";
-
-    var brs = document.getElementsByClassName("raidBreak");
-    while (brs.length) {
-        brs[0].parentNode.removeChild(brs[0]);
-    }
-
-    var br = document.createElement("br");
-    br.classList.add("raidBreak");
-    document.getElementById("powerin3").insertAdjacentElement("afterend", br);
 }
 
 function hideRaidElements() {
-    document.getElementById("powerin3label").style.display = "none";
-    document.getElementById("powerin3").style.display = "none";
+    document.getElementById("powerin3Row").style.display = "none";
     document.getElementById("raidcharselect").style.display = "none";
-
-    var brs = document.getElementsByClassName("raidBreak");
-    while (brs.length) {
-        brs[0].parentNode.removeChild(brs[0]);
-    }
 }
 
 // Populate the character select based on current event chars

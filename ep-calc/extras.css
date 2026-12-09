@@ -1,3 +1,8 @@
+/* Slightly smaller base size (Bootstrap's default is 16px); everything sized in rem scales with it */
+html {
+    font-size: 14px;
+}
+
 .container {
     max-width: 1200px;
 }
@@ -11,17 +16,30 @@
 }
 
 .d4dj_filter {
-    display: inline;
-    padding-right: 10px;
+    display: inline-flex;
+    align-items: center;
+    padding-right: 8px;
 }
 
 .filter_label {
-    padding: 5px;
-    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 4px;
+    font-size: 0.9rem;
+    cursor: pointer;
 }
 
 .filter_text {
-    font-size: 18px;
+    font-size: 1rem;
+    font-weight: bold;
+    margin-top: 0.35rem;
+}
+
+/* Filter icons: a bit smaller than the 30px set in the markup */
+#filters img {
+    width: 22px;
+    height: 22px;
 }
 
 .sortsection {
@@ -151,15 +169,12 @@
     display: table-row;
 }
 
-.parent i {
-    transform: rotate(0deg);
+#teamDetailsToggle i {
     transition: transform .3s cubic-bezier(.4,0,.2,1);
-    margin: -.5rem;
-    padding: .5rem;
 }
 
-.open .parent i {
-    transform: rotate(180deg)
+#teamDetailsToggle[aria-expanded="true"] i {
+    transform: rotate(180deg);
 }
 
 .inputfield {
@@ -171,17 +186,6 @@
     max-width:60%;
 }
 
-#scoreinputs input {
-    display:inline-block;
-    min-width:100px;
-    max-width:60%;
-}
-
-#scoreinputs2 input {
-    display:inline-block;
-    min-width:100px;
-    max-width:60%;
-}
 
 .calcbutton {
     padding-top: 10px;
@@ -299,4 +303,123 @@ fieldset {
 /* Light header colors keep dark text in both themes */
 #club_color, #event_color, #sympathy_color, #totalwo_color {
     color: #212529;
+}
+
+/* Param Upgrade editor: three short number boxes */
+.paramInputGroup {
+    width: 9rem;
+}
+
+/* Card picker (opens when you tap a team slot) */
+.cardPicker {
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    background-color: var(--bs-tertiary-bg);
+}
+
+.cardPicker #cardDropdown {
+    max-width: 36rem;
+}
+
+.cardPicker .pickCompare {
+    --bs-table-bg: transparent;
+}
+
+.cardPicker .sortsection .form-check-inline {
+    margin-right: 0.5rem;
+}
+
+/* Scoring tab: label on the left, value on the right */
+.scoreRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.4rem;
+}
+
+.scoreRow > input {
+    width: 9rem;
+    flex: 0 0 9rem;
+}
+
+.scoreFieldsNarrow {
+    max-width: 24rem;
+}
+
+.scoreOutput:not(:has(tr)) {
+    display: none;
+}
+
+.scoreOutput:has(tr) + .scoreOutputEmpty {
+    display: none;
+}
+
+/* Club / Event tab */
+.clubGrid .bootstrap-select {
+    width: 100% !important;
+}
+
+#eventimg_wrapper img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--bs-border-radius);
+}
+
+.eventTable td {
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+}
+
+/* Card icons: unit (top-left), style (top-right), Extra Training (bottom-right) */
+.cardIcon {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+    max-width: 100%;
+}
+
+.cardIcon .cardIconBadge {
+    position: absolute;
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.55));
+    pointer-events: none;
+}
+
+.cardIcon .cardIconUnit {
+    top: 4%;
+    left: 4%;
+    width: 26%;
+    height: auto;
+}
+
+.cardIcon .cardIconType {
+    top: 4%;
+    right: 4%;
+    width: 26%;
+    height: auto;
+}
+
+/* A purple diamond with the Extra Training level, like the game's */
+.cardIcon .cardIconEt {
+    right: 8%;
+    bottom: 8%;
+    width: 22%;
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, #8b5cf6, #5b21b6);
+    border: 2px solid #fff;
+    border-radius: 3px;
+    transform: rotate(45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.cardIcon .cardIconEt span {
+    transform: rotate(-45deg);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
 }

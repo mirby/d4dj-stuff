@@ -15,6 +15,18 @@ jQuery(function($) {
     $('#importteam2').on('click', function() {
         importTeam2();
     });
+
+    // Songs offered for chart-based scoring (songCharts.js)
+    var songSelect = document.getElementById("songsel");
+    songCharts.filter(function(chart) { return !chart.medley; }).forEach(function(chart) {
+        var option = document.createElement("option");
+        option.value = chart.id;
+        option.text = chart.name;
+        option.setAttribute("data-content", chart.name + " <span class='text-body-secondary small'>" + chart.difficulty + " " + chart.level + "</span>");
+        songSelect.appendChild(option);
+    });
+    // storage.js may already have turned this into a picker before the options existed
+    $('#songsel').selectpicker('refresh');
 });
 
 const partners = {
@@ -375,165 +387,80 @@ function calculateEpScore(type, score, bonus, param, volts, roomscore) {
         return valueMap;
 }
 
+/*
+    Scores for the "Calculate EP by Power" tab. Every event type except Medley
+    scores the chosen song's chart with chartScorer.js (a port of miyu-bot /
+    d4dj-utils' score calculator); Medley always uses the Direct Drive x4
+    medley chart. Charts come from songCharts.js.
+*/
 function calculateScore(type) {
-    var power = document.getElementById("powerin").value;
-    var power2 = document.getElementById("powerin2").value;
-    if (isNaN(power2) || power2 == 0) {
-        power2 = power;
-    }
-    var power3 = power;
-    var power3 = document.getElementById("powerin3").value;
-    if (isNaN(power3) || power3 == 0) {
-        power3 = power;
-    }
+    var medleyChart = songCharts.find(function(c) { return c.medley; });
 
-    var skills = document.getElementById("skillin").value;
-    var skillsList = [];
-    skillsList = skills.split(",");
+    var power = parseInt(document.getElementById("powerin").value) || 0;
+    var power2 = parseInt(document.getElementById("powerin2").value) || power;
+    var power3 = parseInt(document.getElementById("powerin3").value) || power;
 
-    // Whatever the highest skill is, add it as the 5th skill
-    var highest = 0;
-    skillsList.forEach((x) => {
-        if (x > highest) {
-            highest = x;
-        }
-    });
-    skillsList.push(highest);
+    var chart = type === "medley" ? medleyChart
+        : (getSongChart(document.getElementById("songsel").value) || songCharts[0]);
 
-    // FIXME: Replaces all instances of 80 with 60. 80 skills have a different duration and I can't fix it easily, so treat it as a 60 value
-    skillsList.forEach(function(item, i) { if (item == 80) skillsList[i] = 60; });
-    
-    // Get passive skills
-    var gtboost = ((parseFloat(document.getElementById("pass_gt").value) / 100) || 0) + 1;
-    var lifeboost = (parseFloat(document.getElementById("pass_life").value) / 100) || 0;
-    var scoreupboost = (parseFloat(document.getElementById("pass_scoreup").value) / 100) || 0;
-    var skillDuration = (parseInt(document.getElementById("pass_skilldur").value)) || 0;
-    if (![0, 10, 15, 20, 25, 30, 35, 40, 45].includes(skillDuration)) {
-        skillDuration = 0;
-    }
-    var autoboost = ((parseFloat(document.getElementById("pass_auto").value) / 100) || 0) + 1;
-    var manualBoost = ((parseFloat(document.getElementById("pass_manual").value) / 100) || 0) + 1;
-    lifeboost = lifeboost + scoreupboost + 1;
+    // Skills: "60,55,50,45", optionally with durations ("60x10"). 80% skills last
+    // 6.75s, others 9s (as in miyu-bot). The highest skill also plays 5th.
+    var skillDurationUp = parseFloat(document.getElementById("pass_skilldur").value) || 0;
+    var skillValues = parseSkillList(document.getElementById("skillin").value);
+    var highest = skillValues.reduce(function(a, b) { return b.scoreUp > a.scoreUp ? b : a; }, skillValues[0]);
+    skillValues = skillValues.concat([highest]);
+    var skills = skillValues.map(function(s) { return { scoreUpRate: s.scoreUp, perfectScoreUpRate: 0 }; });
+    var durations = skillValues.map(function(s) { return s.duration * (1 + skillDurationUp / 100); });
+    var data = getCachedScoringData(chart, durations);
+
+    // Passives, as percentages -> fractions
+    var pct = function(id) { return (parseFloat(document.getElementById(id).value) || 0) / 100; };
+    var common = {
+        skills: skills,
+        feverScoreUp: pct("pass_gt"),
+        // miyu-bot: Life Boost + Score Up + Tap Healing - Life Protect
+        passiveScoreUp: pct("pass_life") + pct("pass_scoreup") + pct("pass_tapheal") - pct("pass_lifeprotect"),
+        autoScoreUp: pct("pass_auto"),
+        manualScoreUp: pct("pass_manual"),
+        comboScoreUp: pct("pass_combo"),
+        longComboScoreUp: pct("pass_longcombo"),
+    };
+    var run = function(p, fever, auto) {
+        return scoreChart(data, Object.assign({}, common, { power: p, enableFever: fever, autoplay: auto }));
+    };
 
     var scoreMap = new Map();
-    var scoreSolo = 0; // Free Live
-    var scoreSolo2 = 0; // Bingo/Task Medley
-    var scoreSolo3 = 0; // Super dengeki live
-    var scoreAutoSolo = 0; // Free Live - Auto
-    var scoreAutoSolo2 = 0; // Bingo/Task Medley - Auto
-    var scoreAutoSolo3 = 0; // Super dengeki live - Auto
-    var score = 0; // Multi w/ GT
-    var score2 = 0; // Multi with event power w/ GT (raids)
-    var scoreAuto = 0; // Multi w/ GT - Auto
-    var scoreAuto2 = 0; // Multi with event power w/ GT - Auto (raids)
-
-    var chart = {};
-
-    switch(type) {
-        case "poker":
-        case "slots":
-        case "raid":
-            chart = cats;
-            break;
-        case "bingo":
-            chart = htl;
-            break;
-        case "medley":
-            chart = directmedley;
-            break;
-    }
-
-    var totalNotes = chart.totalNotes;
-    var feverNotes = chart.feverNotes;
-    var level = chart.level;
-
-    var levelConstant = (95 + level) / 100;
-    var baseNoteScore = (levelConstant * power * 3 * lifeboost * manualBoost) / totalNotes;
-    var baseNoteScore2 = (levelConstant * power2 * 3 * lifeboost * manualBoost) / totalNotes;
-    var baseNoteScore3 = (levelConstant * power3 * 3 * lifeboost * manualBoost) / totalNotes;
-    var autoNoteScore = (levelConstant * power * 3 * .85 * lifeboost * autoboost) / totalNotes;
-    var autoNoteScore2 = (levelConstant * power2 * 3 * .85 * lifeboost * autoboost) / totalNotes;
-    var autoNoteScore3 = (levelConstant * power3 * 3 * .85 * lifeboost * autoboost) / totalNotes;
-    var feverMultiplier = Math.max(1.1, Math.min(2 * ((0.28 / (feverNotes / totalNotes)) ** 0.6), 5)) * gtboost;
-
-    for (let i = 1; i <= totalNotes; i++) {
-
-        // Combo multiplier
-        var comboMult = getComboMult(i);
-        
-        // Skills
-        var skill = 1;
-        if (i >= chart.s1Start && i < (chart.s1Start + chart["s1_" + skillDuration + "_Notes"])) {
-            skill = (skillsList[0] / 100) + 1;
-        } else if (i >= chart.s2Start && i < (chart.s2Start + chart["s2_" + skillDuration + "_Notes"])) {
-            skill = (skillsList[1] / 100) + 1;
-        } else if (i >= chart.s3Start && i < (chart.s3Start + chart["s3_" + skillDuration + "_Notes"])) {
-            skill = (skillsList[2] / 100) + 1;
-        } else if (i >= chart.s4Start && i < (chart.s4Start + chart["s4_" + skillDuration + "_Notes"])) {
-            skill = (skillsList[3] / 100) + 1;
-        } else if (i >= chart.s5Start && i < (chart.s5Start + chart["s5_" + skillDuration + "_Notes"])) {
-            skill = (skillsList[4] / 100) + 1;
-        }
-
-        // Groovy Time
-        var feverMult = 1;
-        if (i >= chart.gtStart && i < (chart.gtStart + feverNotes)) {
-            feverMult = feverMultiplier;
-        }
-
-        scoreSolo += Math.floor(baseNoteScore * skill * comboMult);
-        scoreSolo2 += Math.floor(baseNoteScore2 * skill * comboMult);
-        scoreSolo3 += Math.floor(baseNoteScore3 * skill * comboMult);
-        scoreAutoSolo += Math.floor(autoNoteScore * skill);
-        scoreAutoSolo2 += Math.floor(autoNoteScore2 * skill);
-        scoreAutoSolo3 += Math.floor(autoNoteScore3 * skill);
-        score += Math.floor(baseNoteScore * skill * comboMult * feverMult);
-        score2 += Math.floor(baseNoteScore2 * skill * comboMult * feverMult);
-        scoreAuto += Math.floor(autoNoteScore * skill * feverMult);
-        scoreAuto2 += Math.floor(autoNoteScore2 * skill * feverMult);
-    }
-
     scoreMap.set("song", chart.name);
-    scoreMap.set("scoreSolo", scoreSolo);
-    scoreMap.set("scoreSolo2", scoreSolo2);
-    scoreMap.set("scoreSolo3", scoreSolo3);
-    scoreMap.set("scoreAutoSolo", scoreAutoSolo);
-    scoreMap.set("scoreAutoSolo2", scoreAutoSolo2);
-    scoreMap.set("scoreAutoSolo3", scoreAutoSolo3);
-    scoreMap.set("score", score);
-    scoreMap.set("score2", score2);
-    scoreMap.set("scoreAuto", scoreAuto);
-    scoreMap.set("scoreAuto2", scoreAuto2);
-
+    scoreMap.set("scoreSolo", run(power, false, false));      // Free Live
+    scoreMap.set("scoreSolo2", run(power2, false, false));    // Bingo/Task Medley
+    scoreMap.set("scoreSolo3", run(power3, false, false));    // Super dengeki live
+    scoreMap.set("scoreAutoSolo", run(power, false, true));
+    scoreMap.set("scoreAutoSolo2", run(power2, false, true));
+    scoreMap.set("scoreAutoSolo3", run(power3, false, true));
+    scoreMap.set("score", run(power, true, false));           // Multi w/ GT
+    scoreMap.set("score2", run(power2, true, false));         // Multi with event power w/ GT (raids)
+    scoreMap.set("scoreAuto", run(power, true, true));
+    scoreMap.set("scoreAuto2", run(power2, true, true));
     return scoreMap;
 }
 
-function getComboMult(num) {
-    if (num <= 20) {
-        return 1.00;
-    } else if (num <= 50) {
-        return 1.01;
-    } else if (num <= 100) {
-        return 1.02;
-    } else if (num <= 150) {
-        return 1.03;
-    } else if (num <= 200) {
-        return 1.04;
-    } else if (num <= 250) {
-        return 1.05;
-    } else if (num <= 300) {
-        return 1.06;
-    } else if (num <= 400) {
-        return 1.07;
-    } else if (num <= 500) {
-        return 1.08;
-    } else if (num <= 600) {
-        return 1.09;
-    } else if (num <= 700) {
-        return 1.10;
-    } else {
-        return 1.11;
-    }
+// Parse "60,55,50,45" or "80x6.75,60x10" into [{scoreUp, duration}], padded to 4
+// skills with the last one (like miyu-bot's parse_skills).
+function parseSkillList(text) {
+    var skills = [];
+    String(text).split(/\s*,\s*|\s+/).forEach(function(part) {
+        if (!part) return;
+        var bits = part.toLowerCase().split("x");
+        var scoreUp = parseFloat(bits[0]);
+        if (isNaN(scoreUp)) return;
+        var duration = parseFloat(bits[1]);
+        if (isNaN(duration)) duration = scoreUp == 80 ? 6.75 : 9;
+        skills.push({ scoreUp: scoreUp, duration: duration });
+    });
+    if (!skills.length) skills.push({ scoreUp: 50, duration: 9 });
+    skills = skills.slice(0, 4);
+    while (skills.length < 4) skills.push(skills[skills.length - 1]);
+    return skills;
 }
 
 function importTeam() {
@@ -678,6 +605,10 @@ function importTeam() {
     var autoBoost = 0;
     var manualBoost = 0;
     var skillDuration = 0;
+    var tapHealing = 0;
+    var lifeProtect = 0;
+    var comboBoost = 0;
+    var longComboBoost = 0;
     const cardNames = new Set();
 
     // Get names of all 8 cards
@@ -690,6 +621,27 @@ function importTeam() {
 
     for (let i = 1; i <= 4; i++) {
         var pskillString = document.getElementById("m" + i + "_pskill").innerHTML;
+        var pskillLower = pskillString.toLowerCase();
+        if (pskillLower.startsWith("tap heal")) {
+            // Fixed score bonus ("Tap Heal 2.5%" / "Tap Healing 2.5%")
+            tapHealing = Math.max(tapHealing, getPassiveValue(pskillString, "Tap Heal", 0));
+            continue;
+        } else if (pskillLower.startsWith("life protect")) {
+            // A score penalty, smaller at higher Extra Training ("Life Protect 10-1%")
+            var et = document.getElementById("m" + i + "_et").value;
+            lifeProtect = Math.max(lifeProtect, getPassiveValue(pskillString, "Life Protect", et));
+            continue;
+        } else if (pskillLower.startsWith("combo boost")) {
+            var et = document.getElementById("m" + i + "_et").value;
+            var comboTemp = getPassiveValue(pskillString, "Combo Boost", et);
+            if (comboTemp > comboBoost) {
+                comboBoost = comboTemp;
+                // Extra bonus from 500 combo: 2% on 4-star cards, 1% on 3-star; doesn't change with Extra Training
+                var rarity = parseInt(document.getElementById("m" + i + "_rarity").innerHTML);
+                longComboBoost = rarity >= 4 ? 2 : 1;
+            }
+            continue;
+        }
         if (pskillString.startsWith("Life Boost")) {
             var et = document.getElementById("m" + i + "_et").value;
             var lifeBoostTemp = getPassiveValue(pskillString, "Life Boost", et);
@@ -781,13 +733,22 @@ function importTeam() {
     document.getElementById("pass_skilldur").value = skillDuration;
     document.getElementById("pass_auto").value = autoBoost;
     document.getElementById("pass_manual").value = manualBoost;
+    document.getElementById("pass_tapheal").value = tapHealing;
+    document.getElementById("pass_lifeprotect").value = lifeProtect;
+    document.getElementById("pass_combo").value = comboBoost;
+    document.getElementById("pass_longcombo").value = longComboBoost;
 }
 
+// Passive value at this Extra Training level: card text like "Life Boost 2.5-8.5%"
+// goes from the first number at +0 to the second at +4. A single value
+// ("Tap Healing 2.5%") doesn't change with Extra Training.
 function getPassiveValue(pString, type,  et) {
-    var pSkill = pString.substring(type.length + 1).slice(0, -1);
-    var pSkillParts = pSkill.split("-");
-    var interval = (parseFloat(pSkillParts[1]) - parseFloat(pSkillParts[0])) * 100 / 400;
-    return parseFloat(pSkillParts[0]) + (interval * et);
+    var numbers = pString.substring(type.length).match(/\d+(\.\d+)?/g) || [];
+    if (numbers.length === 0) return 0;
+    var min = parseFloat(numbers[0]);
+    if (numbers.length === 1) return min;
+    var interval = (parseFloat(numbers[1]) - min) * 100 / 400;
+    return parseFloat((min + (interval * et)).toFixed(4));
 }
 
 function importTeam2() {
@@ -851,18 +812,21 @@ function importTeam2() {
 
 function insertRow(tableObj, cell1Text, cell2Text) {
     var row = tableObj.insertRow(0);
-    row.style.borderBottom = "1px solid #000";
     var cell1 = row.insertCell(0);
-    cell1.style.borderRight = "1px solid #000";
     var cell2 = row.insertCell(1);
-    cell2.style.textAlign = "right";
-    cell2.style.width = "100px";
+    cell2.className = "text-end fw-bold";
     cell1.innerHTML = cell1Text;
     cell2.innerHTML = cell2Text;
 }
 
 // Display extra selector if event type is Raid or Medley
 function displayEventBonus(eventType) {
+    // Scoring tab: Medley always uses Direct Drive x4, other events pick a song
+    var songRow = document.getElementById("songRow");
+    if (songRow) {
+        songRow.style.display = eventType === "medley" ? "none" : "";
+        document.getElementById("medleySongRow").style.display = eventType === "medley" ? "" : "none";
+    }
     if (eventType === "raid") {
         showRaidElements();
         hideMedleyElements();
