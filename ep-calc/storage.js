@@ -68,6 +68,11 @@ jQuery(function($) {
         // Display growth-able cards chart
         displayGrowthCardChart(cardArray2);
 
+        // Start on the profile last saved or loaded (see rememberProfile)
+        var lastProfile = storage.getItem("currentProfile");
+        if (/^[1-5]$/.test(lastProfile || "")) {
+            document.getElementById("profsel").value = lastProfile;
+        }
         var profile = document.getElementById("profsel").value;
         var obj = storage.getItem(profile);
         if (obj) {
@@ -178,6 +183,7 @@ function saveData() {
 
     // Currently selected profile
     var profile = document.getElementById("profsel").value;
+    rememberProfile(profile);
 
     // Club items
     var clubItemsSave = [];
@@ -272,7 +278,7 @@ function saveData() {
 var SAVE_FILE_APP = "d4dj-team-builder";
 var SAVE_FILE_VERSION = 1;
 var SAVED_DATA_KEYS = ["1", "2", "3", "4", "5", "et", "param", "growth", "newGrowth", "totalSymp",
-    "firstTime", "needsclubpatch", "needsparampatch"];
+    "currentProfile", "firstTime", "needsclubpatch", "needsparampatch"];
 
 function exportSavedData() {
     var data = {};
@@ -369,6 +375,11 @@ function importSavedData(file) {
     reader.readAsText(file);
 }
 
+// The profile last saved or loaded; the page opens on it after a refresh.
+function rememberProfile(profile) {
+    window.localStorage.setItem("currentProfile", profile);
+}
+
 function removeData() {
     var storage = window.localStorage;
     if (confirm("Are you sure you want to clear all saved data?")) {
@@ -399,6 +410,7 @@ function loadData() {
 
     var profile = document.getElementById("profsel").value;
     if (confirm("Are you sure you wish to load profile " + profile + "? Make sure you save first!")) {
+        rememberProfile(profile);
         refreshClubSelects();
         refreshEventSelect();
         refreshTeam();

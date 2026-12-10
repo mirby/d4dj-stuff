@@ -263,6 +263,30 @@ function syncTeamDetailsToggle() {
     button.querySelector('span').textContent = open ? 'Hide card details' : 'Show card details';
 }
 
+// Long dropdowns (the 1,500+ card list) only draw the rows on screen. When one
+// reopens, bootstrap-select can draw the rows around the selected card while
+// showing the top of the list, so it looks empty until you scroll. Scroll the
+// selected card into the middle of the list and redraw that part.
+function showSelectedRow(sp) {
+    var data = sp.selectpicker.current.data;
+    var inner = sp.$menuInner[0];
+    var selected = data.findIndex(function(d) { return d.option && d.option.selected; });
+    if (selected >= 0) {
+        var row = data[selected];
+        var rowTop = row.position - row.height;
+        inner.scrollTop = Math.max(0, rowTop - (inner.clientHeight - row.height) / 2);
+    }
+    sp.noScroll = false; // left set after a search, which would skip the redraw
+    sp.$menuInner.trigger("scroll");
+}
+
+$(document).on('shown.bs.select', 'select', function() {
+    var sp = $(this).data('selectpicker');
+    if (!sp || !sp.isVirtual()) return;
+    // bootstrap-select adjusts the scroll position itself just after this event
+    setTimeout(function() { showSelectedRow(sp); }, 0);
+});
+
 $(document).on('changed.bs.select', 'select', function(event) {
     if ($(event.target).is("select#cards")) {
         fillStat($(this).val());

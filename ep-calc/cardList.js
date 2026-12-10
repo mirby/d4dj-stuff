@@ -6321,7 +6321,7 @@ var cards = {
         "skill": 0.5,
         "icon": "card_icon_040420011_1.7444e701",
         "passive": "Auto Boost 2.5-6.5%",
-        "eventId": 0
+        "eventId": 228
     },
     "420": {
         "id": 420,
@@ -6336,7 +6336,7 @@ var cards = {
         "skill": 0.5,
         "icon": "card_icon_040410011_1.86e5c1c7",
         "passive": "Groovy Bonus 10-25%",
-        "eventId": 0
+        "eventId": 228
     },
     "421": {
         "id": 421,
@@ -6351,7 +6351,7 @@ var cards = {
         "skill": 0.25,
         "icon": "card_icon_030440005_1.bfdf3d2b",
         "passive": "Life Boost 1-2.5%",
-        "eventId": 0
+        "eventId": 228
     },
     "422": {
         "id": 422,
@@ -6366,7 +6366,7 @@ var cards = {
         "skill": 0.25,
         "icon": "card_icon_030430005_1.3a5404da",
         "passive": "Groovy Solo 10-20%",
-        "eventId": 0
+        "eventId": 228
     },
     "423": {
         "id": 423,
