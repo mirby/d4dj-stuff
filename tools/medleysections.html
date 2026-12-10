@@ -19,13 +19,31 @@
             }
             th, td {
                 padding: 10px;
-                border: 1px solid #ddd;
+                border: 1px solid var(--bs-border-color);
             }
-            th {
+            /* Header row: shaded, and each column shows it can be sorted */
+            #sortableTable > thead th {
+                --bs-table-bg: var(--bs-secondary-bg);
                 cursor: pointer;
+                user-select: none;
+                white-space: nowrap;
+                vertical-align: bottom;
             }
-            th.sortable:hover {
-                background-color: #f1f1f1;
+            #sortableTable > thead th.sortable:hover {
+                --bs-table-bg: var(--bs-border-color);
+            }
+            #sortableTable > thead th.sortable::after {
+                content: "\2195"; /* ↕ not sorted */
+                margin-left: 0.35em;
+                opacity: 0.4;
+            }
+            #sortableTable > thead th[aria-sort="ascending"]::after {
+                content: "\25B2"; /* ▲ */
+                opacity: 1;
+            }
+            #sortableTable > thead th[aria-sort="descending"]::after {
+                content: "\25BC"; /* ▼ */
+                opacity: 1;
             }
         </style>
         <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
@@ -67,9 +85,6 @@
                 </tbody>
             </table></div>
         </div>
-    </tbody>
-</table>
-</div>
 
 <script>
     var storage = window.localStorage;

@@ -18,9 +18,11 @@ function loadTableData(data) {
     });
 
     table.dataset.sortedColumn = "";
+    table.dataset.sortDir = "";
+    showSortArrows(table);
 }
 
-// Sort table function
+// Sort by a column: ascending first, then each click on the same column flips it
 function sortTable(columnIndex) {
     const table = document.getElementById('sortableTable');
     const tbody = table.tBodies[0];
@@ -39,20 +41,28 @@ function sortTable(columnIndex) {
         }
     });
 
-    // Toggle the direction if the column is already sorted
-    if (table.dataset.sortedColumn == columnIndex) {
-        if (table.dataset.isSorted == "true") {
-            table.dataset.isSorted = "false";
-        } else {
-            rows.reverse();
-            table.dataset.isSorted = "true";
-        }
+    const sameColumn = table.dataset.sortedColumn === String(columnIndex);
+    const dir = sameColumn && table.dataset.sortDir === "ascending" ? "descending" : "ascending";
+    if (dir === "descending") {
+        rows.reverse();
     }
-
     table.dataset.sortedColumn = columnIndex;
+    table.dataset.sortDir = dir;
+    showSortArrows(table);
 
     // Re-append the sorted rows
     rows.forEach(row => tbody.appendChild(row));
+}
+
+// Mark the sorted column's header (aria-sort), which the page's CSS shows as ▲ / ▼
+function showSortArrows(table) {
+    Array.from(table.tHead.rows[0].cells).forEach((th, i) => {
+        if (String(i) === table.dataset.sortedColumn) {
+            th.setAttribute("aria-sort", table.dataset.sortDir);
+        } else {
+            th.removeAttribute("aria-sort");
+        }
+    });
 }
 
 function setServer(server) {
