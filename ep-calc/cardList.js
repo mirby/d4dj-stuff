@@ -748,7 +748,7 @@ var cards = {
         "heart": 12323,
         "technical": 12074,
         "physical": 12513,
-        "skill": 0.5,
+        "skill": 0.55,
         "icon": "card_icon_040530009_1.ea4f065d",
         "passive": "Groovy Bonus 10-30%",
         "eventId": 0
@@ -2093,7 +2093,7 @@ var cards = {
         "physical": 9418,
         "skill": 0.25,
         "icon": "card_icon_030610003_1.60af6128",
-        "passive": "Groovy Boost 5-10%",
+        "passive": "Groovy Bonus 5-10%",
         "eventId": 0
     },
     "139": {
@@ -4595,7 +4595,7 @@ var cards = {
         "physical": 7013,
         "skill": 0.5,
         "icon": "card_icon_040240010_1.d75c5a47",
-        "passive": "Life Boost 2.5-6.5%",
+        "passive": "Life Boost 2.5-6.25%",
         "eventId": 0
     },
     "305": {
@@ -4740,7 +4740,7 @@ var cards = {
         "unit": "Rondo",
         "type": "Elegant",
         "rarity": 2,
-        "heart": 3355,
+        "heart": 3349,
         "technical": 3256,
         "physical": 3778,
         "skill": 0.1,
@@ -8796,7 +8796,7 @@ var cards = {
         "character": "Kokoa",
         "cardname": "DJ-LIVE!",
         "unit": "Unichord",
-        "type": "Elegant",
+        "type": "Cute",
         "rarity": 2,
         "heart": 4247,
         "technical": 3474,
@@ -13681,8 +13681,8 @@ var cards = {
         "technical": 10969,
         "physical": 18132,
         "skill": 0.5,
-        "icon": "Groovy Bonus 10-35%",
-        "passive": "card_icon_041020001_1.e9782949",
+        "icon": "card_icon_041020001_1.e9782949",
+        "passive": "Groovy Bonus 10-35%",
         "eventId": 0
     },
     "910": {
@@ -13974,7 +13974,7 @@ var cards = {
         "id": 929,
         "character": "Shano",
         "cardname": "Navigation：With",
-        "unit": "4",
+        "unit": "CallofArtemis",
         "type": "Cute",
         "rarity": 4,
         "heart": 16435,
@@ -17123,7 +17123,7 @@ var cards = {
     "1139": {
         "id": 1139,
         "character": "Kyoko",
-        "cardname": "[REVERSE] Crown]",
+        "cardname": "[REVERSE] Crown",
         "unit": "Peaky",
         "type": "Party",
         "rarity": 4,
@@ -17131,7 +17131,7 @@ var cards = {
         "technical": 12019,
         "physical": 16398,
         "skill": .8,
-        "icon": "card_chara_070210014_1.9d5a7265",
+        "icon": "card_icon_070210014_1.9d5a7265",
         "passive": "Groovy Solo 20-75%",
         "eventId": 181
     },
@@ -18532,7 +18532,7 @@ var cards = {
     },
     "1234": {
         "id": 1234,
-        "character": "Sophia",
+        "character": "Elsie",
         "cardname": "5th Anniversary",
         "unit": "Abyssmare",
         "type": "Cute",
@@ -18812,7 +18812,7 @@ var cards = {
         "physical": 22459,
         "skill": .5,
         "icon": "card_icon_070830017_1.27176fe9",
-        "passive": "Tap Heal 2.5%",
+        "passive": "Tap Healing 2.5%",
         "eventId": 194
     },
     "1253": {
@@ -18887,7 +18887,7 @@ var cards = {
         "physical": 9404,
         "skill": .25,
         "icon": "card_icon_050640001_1.fae0bbfe",
-        "passive": "Tap Heal 1%",
+        "passive": "Tap Healing 1%",
         "eventId": 195
     },
     "1258": {
@@ -19052,7 +19052,7 @@ var cards = {
         "physical": 7262,
         "skill": .45,
         "icon": "card_icon_050240002_1.d449a84a",
-        "passive": "Tap Heal 2.5%",
+        "passive": "Tap Healing 2.5%",
         "eventId": 0
     },
     "1269": {
@@ -19082,7 +19082,7 @@ var cards = {
         "physical": 15304,
         "skill": .45,
         "icon": "card_icon_050320001_1.b343c4af",
-        "passive": "Tap Heal 2.5%",
+        "passive": "Tap Healing 2.5%",
         "eventId": 0
     },
     "1271": {
@@ -19127,7 +19127,7 @@ var cards = {
         "physical": 10040,
         "skill": .45,
         "icon": "card_icon_050410003_1.f59cca45",
-        "passive": "Tap Heal 2.5%",
+        "passive": "Tap Healing 2.5%",
         "eventId": 0
     },
     "1274": {
@@ -19202,7 +19202,7 @@ var cards = {
         "physical": 7464,
         "skill": .45,
         "icon": "card_icon_050820002_1.31ee676a",
-        "passive": "Tap Heal 2.5%",
+        "passive": "Tap Healing 2.5%",
         "eventId": 0
     },
     "1279": {
@@ -19547,7 +19547,7 @@ var cards = {
         "physical": 7649,
         "skill": .3,
         "icon": "card_icon_050910002_1.f90cc492",
-        "passive": "Tap Heal 1%",
+        "passive": "Tap Healing 1%",
         "eventId": 0
     },
     "1302": {
@@ -19845,7 +19845,7 @@ var cards = {
         "heart": 8800,
         "technical": 13835,
         "physical": 9174,
-        "skill": .5,
+        "skill": .25,
         "icon": "card_icon_050240001_1.5d2f552f",
         "passive": "Life Boost 1-3%",
         "eventId": 201
@@ -20190,7 +20190,7 @@ var cards = {
         "heart": 8824,
         "technical": 13856,
         "physical": 9613,
-        "skill": .5,
+        "skill": .25,
         "icon": "card_icon_050440001_1.e94682b6",
         "passive": "Life Protect 3-1%",
         "eventId": 203
@@ -20436,7 +20436,7 @@ var cards = {
         "eventId": 207
     },
     "1361": {
-        "id": 1362,
+        "id": 1361,
         "character": "Ibuki",
         "cardname": "Guardian Laser Cannon",
         "unit": "Photon",
@@ -20552,7 +20552,7 @@ var cards = {
         "physical": 17527,
         "skill": .45,
         "icon": "card_icon_060310004_1.12025d09",
-        "passive": "Life Boost 2.5-8.75%",
+        "passive": "Life Boost 2.5-9%",
         "eventId": 0
     },
     "1369": {
@@ -21060,7 +21060,7 @@ var cards = {
         "heart": 9727,
         "technical": 12780,
         "physical": 9452,
-        "skill": .5,
+        "skill": .25,
         "icon": "card_icon_051040003_1.77abaeec",
         "passive": "Tap Healing 1%",
         "eventId": 211
@@ -21137,7 +21137,7 @@ var cards = {
         "physical": 9599,
         "skill": .45,
         "icon": "card_icon_050110008_1.e5828a85",
-        "passive": "combo Boost 4-8%",
+        "passive": "Combo Boost 4-8%",
         "eventId": 0
     },
     "1408": {
@@ -21285,9 +21285,9 @@ var cards = {
         "heart": 12809,
         "technical": 10261,
         "physical": 9236,
-        "skill": .5,
+        "skill": .25,
         "icon": "card_icon_050330002_1.83403da4",
-        "passive": "Groovy Bonus 5-11.%",
+        "passive": "Groovy Bonus 5-11.5%",
         "eventId": 213
     },
     "1418": {
@@ -22247,7 +22247,7 @@ var cards = {
         "physical": 16123,
         "skill": .6,
         "icon": "card_icon_070610010_1.b2867096",
-        "passive": "",
+        "passive": "Auto Boost 2.5-8.5%",
         "eventId": 221
     },
     "1482": {
@@ -22690,7 +22690,7 @@ var cards = {
         "character": "Rei",
         "cardname": "6th Anniversary",
         "unit": "HapiAra",
-        "type": "Cool",
+        "type": "Street",
         "rarity": 4,
         "heart": 23750,
         "technical": 18811,

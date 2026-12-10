@@ -647,9 +647,9 @@ function importTeam() {
     for (let i = 1; i <= 4; i++) {
         var pskillString = document.getElementById("m" + i + "_pskill").innerHTML;
         var pskillLower = pskillString.toLowerCase();
-        if (pskillLower.startsWith("tap heal")) {
-            // Fixed score bonus ("Tap Heal 2.5%" / "Tap Healing 2.5%")
-            tapHealing = Math.max(tapHealing, getPassiveValue(pskillString, "Tap Heal", 0));
+        if (pskillLower.startsWith("tap healing")) {
+            // Fixed score bonus ("Tap Healing 2.5%")
+            tapHealing = Math.max(tapHealing, getPassiveValue(pskillString, "Tap Healing", 0));
             continue;
         } else if (pskillLower.startsWith("life protect")) {
             // A score penalty, smaller at higher Extra Training ("Life Protect 10-1%")
