@@ -35,6 +35,15 @@ html {
     --bs-btn-font-size: 14px;
 }
 
+#siteNav .dropdown-menu {
+    --bs-dropdown-font-size: 16px;
+    --bs-dropdown-min-width: 160px;
+    --bs-dropdown-padding-y: 8px;
+    --bs-dropdown-item-padding-x: 16px;
+    --bs-dropdown-item-padding-y: 4px;
+    --bs-dropdown-spacer: 2px;
+}
+
 .container {
     max-width: 1200px;
 }

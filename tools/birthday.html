@@ -8,14 +8,17 @@
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta2/dist/css/bootstrap-select.min.css">
         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
         <link rel="stylesheet" href="../ep-calc/extras.css">
+        <link rel="stylesheet" href="../common/site.css">
         <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
         <script src="birthday.js"></script>
     </head>
     <body>
+        <nav id="siteNav" data-page="birthdays"></nav>
+        <script src="../common/site.js"></script>
         <div class="container">
             <br><hr>
             <h2>Upcoming Birthdays</h2>
-            <table class="table table-sm table-bordered w-75">
+            <div class="table-responsive"><table class="table table-sm table-bordered">
                 <thead>
                     <tr>
                         <th>Birthday</th>
@@ -27,7 +30,7 @@
                 <tbody id="content">
 
                 </tbody>
-            </table>
+            </table></div>
         </div>
     </tbody>
 </table>

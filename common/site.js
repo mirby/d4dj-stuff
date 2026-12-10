@@ -1,4 +1,5 @@
-// Shared helpers for every D4DJ Tools page (Team Builder, EN Events, Parking Calculator):
+// Shared helpers for every D4DJ Tools page (Team Builder, EN Events, Parking Calculator,
+// D4DJ Birthdays, Medley Sections):
 // the top nav bar, light/dark theme, toasts and tap-friendly tooltips.
 //
 // Use: put <nav id="siteNav" data-page="team-builder"></nav> at the top of <body>,
@@ -12,8 +13,14 @@ var SITE_PAGES = [
     { id: "team-builder", label: "Team Builder", href: SITE_BASE + "ep-calc/index.html" },
     { id: "en-events", label: "EN Events", href: SITE_BASE + "enrank/index.html" },
     { id: "towa-web", label: "Towa Web", href: "https://hamzaabamboo.github.io/muni-web/en", external: true },
-    { id: "parking-calc", label: "Parking Calculator", href: SITE_BASE + "parkingcalc/parkingcalc.html" },
-    { id: "discord", label: "D4DJ Discord", href: "https://discord.gg/d4dj", external: true }
+    { id: "discord", label: "D4DJ Discord", href: "https://discord.gg/d4dj", external: true },
+    { id: "extra", label: "Extra", children: [
+        // No nav bar on this page, so it opens in a new tab like the external sites
+        { id: "timestamp", label: "Discord Timestamp Helper", href: SITE_BASE + "tools/timestamp.html", external: true },
+        { id: "birthdays", label: "D4DJ Birthdays", href: SITE_BASE + "tools/birthday.html" },
+        { id: "parking-calc", label: "Parking Calculator", href: SITE_BASE + "parkingcalc/parkingcalc.html" },
+        { id: "medley-sections", label: "Medley Sections", href: SITE_BASE + "tools/medleysections.html" }
+    ] }
 ];
 
 function themeEnabled() {
@@ -61,6 +68,9 @@ function guessPage() {
     var path = location.pathname;
     if (path.indexOf("/enrank/") !== -1) return "en-events";
     if (path.indexOf("/parkingcalc/") !== -1) return "parking-calc";
+    if (/\/tools\/timestamp\.html$/.test(path)) return "timestamp";
+    if (/\/tools\/birthday\.html$/.test(path)) return "birthdays";
+    if (/\/tools\/medleysections\.html$/.test(path)) return "medley-sections";
     if (/\/ep-calc\/(index\.html)?$/.test(path)) return "team-builder";
     return "";
 }
@@ -80,12 +90,29 @@ function buildSiteNav() {
     extras.className = "site-nav-extras";
     while (nav.firstChild) extras.appendChild(nav.firstChild);
 
+    var linkAttrs = function(p, active) {
+        return (active ? ' aria-current="page"' : '') + ' href="' + p.href + '"' +
+            (p.external ? ' target="_blank" rel="noopener"' : '');
+    };
+    var linkText = function(p) {
+        return p.label + (p.external ? ' <span class="site-nav-ext" aria-hidden="true">↗</span>' : '');
+    };
     var links = SITE_PAGES.map(function(p) {
+        if (p.children) {
+            // A dropdown; it shows as active when one of its pages is open
+            var hasActive = p.children.some(function(c) { return c.id === page; });
+            return '<li class="nav-item dropdown">' +
+                '<a class="nav-link dropdown-toggle' + (hasActive ? ' active' : '') + '" href="#" role="button" ' +
+                    'data-bs-toggle="dropdown" aria-expanded="false">' + p.label + '</a>' +
+                '<ul class="dropdown-menu">' + p.children.map(function(c) {
+                    var active = c.id === page;
+                    return '<li><a class="dropdown-item' + (active ? ' active' : '') + '"' + linkAttrs(c, active) + '>' +
+                        linkText(c) + '</a></li>';
+                }).join("") + '</ul></li>';
+        }
         var active = p.id === page;
-        return '<li class="nav-item"><a class="nav-link' + (active ? ' active" aria-current="page"' : '"') +
-            ' href="' + p.href + '"' + (p.external ? ' target="_blank" rel="noopener"' : '') + '>' +
-            p.label + (p.external ? ' <span class="site-nav-ext" aria-hidden="true">↗</span>' : '') +
-            '</a></li>';
+        return '<li class="nav-item"><a class="nav-link' + (active ? ' active' : '') + '"' + linkAttrs(p, active) + '>' +
+            linkText(p) + '</a></li>';
     }).join("");
 
     nav.className = "navbar navbar-expand-lg bg-dark";
