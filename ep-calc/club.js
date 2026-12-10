@@ -1123,6 +1123,12 @@ var clubItems4 = {
         "type":"decoration",
         "bonus":.04
     },
+    "out-merm4id": {
+        "name":"merm4id",
+        "displayname":"Merm4id",
+        "type":"decoration",
+        "bonus":.06
+    },
     "out-rinku": {
         "name":"rinku",
         "displayname":"Rinku",
