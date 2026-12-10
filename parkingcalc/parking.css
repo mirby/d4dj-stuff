@@ -1,5 +1,10 @@
 /* Parking Calculator: page-specific bits on top of Bootstrap and ../common/site.css */
 
+/* Same maximum width as the Team Builder, EN Events and the nav bar */
+main.container {
+    max-width: 1200px;
+}
+
 .num-group {
     max-width: 10rem;
 }

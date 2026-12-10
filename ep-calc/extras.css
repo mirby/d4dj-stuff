@@ -3,6 +3,38 @@ html {
     font-size: 14px;
 }
 
+/* ...except the shared nav bar, which keeps Bootstrap's 16px sizes so it looks the
+   same as on EN Events and the Parking Calculator */
+#siteNav {
+    font-size: 16px;
+    --bs-navbar-padding-y: 8px;
+    --bs-navbar-brand-padding-y: 5px;
+    --bs-navbar-brand-margin-end: 16px;
+    --bs-navbar-brand-font-size: 20px;
+    --bs-navbar-nav-link-padding-x: 8px;
+    --bs-navbar-toggler-padding-y: 4px;
+    --bs-navbar-toggler-padding-x: 12px;
+    --bs-navbar-toggler-font-size: 20px;
+}
+
+#siteNav .site-nav-inner {
+    --bs-gutter-x: 24px;
+}
+
+#siteNav .navbar-nav {
+    --bs-nav-link-padding-y: 8px;
+}
+
+#siteNav .gap-2 {
+    gap: 8px !important;
+}
+
+#siteNav .btn-sm {
+    --bs-btn-padding-y: 4px;
+    --bs-btn-padding-x: 8px;
+    --bs-btn-font-size: 14px;
+}
+
 .container {
     max-width: 1200px;
 }
