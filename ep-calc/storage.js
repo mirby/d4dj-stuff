@@ -137,6 +137,27 @@ jQuery(function($) {
         loadData();
     });
 
+    $('#exportData').on('click', function() {
+        exportSavedData();
+    });
+
+    $('#importData').on('click', function() {
+        document.getElementById("importDataFile").click();
+    });
+
+    $('#importDataFile').on('change', function() {
+        var file = this.files[0];
+        this.value = ""; // so picking the same file again still triggers this
+        if (file) importSavedData(file);
+    });
+
+    // Message left by importSavedData before it reloaded the page
+    var imported = sessionStorage.getItem("teamBuilderImported");
+    if (imported) {
+        sessionStorage.removeItem("teamBuilderImported");
+        showToast(imported, "success", 6000);
+    }
+
     $('#printStuff').on('click', function() {
         printStuff();
     });
@@ -242,6 +263,110 @@ function saveData() {
     generateFilters(cardArray);
 
     showToast("Saved profile " + profile + "!", "success");
+}
+
+// ---- Export / import saved data as a file ----
+// Everything the Team Builder keeps in localStorage: the five profiles plus the
+// per-card data shared by all of them. The theme ("mode") and other tools' data
+// are left out.
+var SAVE_FILE_APP = "d4dj-team-builder";
+var SAVE_FILE_VERSION = 1;
+var SAVED_DATA_KEYS = ["1", "2", "3", "4", "5", "et", "param", "growth", "newGrowth", "totalSymp",
+    "firstTime", "needsclubpatch", "needsparampatch"];
+
+function exportSavedData() {
+    var data = {};
+    SAVED_DATA_KEYS.forEach(function(key) {
+        var value = window.localStorage.getItem(key);
+        if (value !== null) data[key] = value;
+    });
+    var profiles = SAVED_DATA_KEYS.slice(0, 5).filter(function(key) { return key in data; });
+    if (!profiles.length && !data.et && !data.param && !data.newGrowth && !data.growth) {
+        showToast("Nothing saved yet. Press Save Profile first.", "warning");
+        return;
+    }
+    var file = {
+        app: SAVE_FILE_APP,
+        version: SAVE_FILE_VERSION,
+        exported: new Date().toISOString(),
+        data: data,
+    };
+    var blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "d4dj-team-builder-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function() { URL.revokeObjectURL(link.href); }, 1000);
+    showToast("Exported " + profiles.length + " profile" + (profiles.length === 1 ? "" : "s") +
+        " and saved card data. Unsaved changes aren't included.", "success", 6000);
+}
+
+// Check an exported file and return its data, or throw an Error saying what's wrong.
+function readSaveFile(text) {
+    var file;
+    try {
+        file = JSON.parse(text);
+    } catch (e) {
+        throw new Error("That file isn't valid JSON.");
+    }
+    if (!file || file.app !== SAVE_FILE_APP || typeof file.data !== "object" || file.data === null) {
+        throw new Error("That isn't a Team Builder export file.");
+    }
+    if (file.version > SAVE_FILE_VERSION) {
+        throw new Error("That file is from a newer version of the Team Builder.");
+    }
+    var data = {};
+    Object.keys(file.data).forEach(function(key) {
+        var value = file.data[key];
+        if (SAVED_DATA_KEYS.indexOf(key) === -1 || typeof value !== "string") return;
+        // Everything but totalSymp and the flags is stored as JSON; make sure it parses
+        if (key !== "totalSymp" && key.indexOf("needs") !== 0 && key !== "firstTime") {
+            try { JSON.parse(value); } catch (e) { throw new Error("The file's \"" + key + "\" data is damaged."); }
+        }
+        data[key] = value;
+    });
+    if (!Object.keys(data).length) {
+        throw new Error("That file has no Team Builder data in it.");
+    }
+    return { data: data, exported: file.exported };
+}
+
+function importSavedData(file) {
+    var reader = new FileReader();
+    reader.onload = function() {
+        var save;
+        try {
+            save = readSaveFile(reader.result);
+        } catch (e) {
+            showToast(e.message, "danger", 6000);
+            return;
+        }
+        var profiles = SAVED_DATA_KEYS.slice(0, 5).filter(function(key) { return key in save.data; });
+        var when = save.exported ? " (exported " + new Date(save.exported).toLocaleString() + ")" : "";
+        if (!confirm("Import " + file.name + when + "?\n\nThis replaces all your saved profiles and card data " +
+                "in this browser with the file's " + profiles.length + " profile" + (profiles.length === 1 ? "" : "s") +
+                ". Export first if you want to keep what you have.")) {
+            return;
+        }
+        var storage = window.localStorage;
+        SAVED_DATA_KEYS.forEach(function(key) { storage.removeItem(key); });
+        Object.keys(save.data).forEach(function(key) { storage.setItem(key, save.data[key]); });
+        // Exported data is already in the current format: skip the first-visit tip and
+        // the one-time conversions for very old saves
+        ["firstTime", "needsclubpatch", "needsparampatch"].forEach(function(key) {
+            if (!(key in save.data)) storage.setItem(key, "false");
+        });
+        sessionStorage.setItem("teamBuilderImported", "Imported " + profiles.length + " profile" +
+            (profiles.length === 1 ? "" : "s") + " from " + file.name + ".");
+        // Reload so every part of the page starts from the imported data
+        location.reload();
+    };
+    reader.onerror = function() {
+        showToast("Couldn't read that file.", "danger");
+    };
+    reader.readAsText(file);
 }
 
 function removeData() {

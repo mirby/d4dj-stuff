@@ -32,8 +32,11 @@
                 <option value="4" data-content="Profile 4">Profile 4</option>
                 <option value="5" data-content="Profile 5">Profile 5</option>
             </select>
-            <a id="saveData" class="btn btn-primary" role="button">Save Profile</a>
-            <a id="loadData" class="btn btn-primary" role="button">Load Profile</a>
+            <a id="saveData" class="btn btn-primary" role="button" title="Save the current team, club items and event to the selected profile. Card settings (Power %, skill, Extra Training), parameter upgrades and Sympathy cards are saved too and shared by all profiles.">Save Profile</a>
+            <a id="loadData" class="btn btn-primary" role="button" title="Replace the current team, club items and event with the ones saved in the selected profile. Unsaved changes are lost.">Load Profile</a>
+            <a id="exportData" class="btn btn-outline-primary" role="button" title="Download all saved profiles and settings as a file">Export Data</a>
+            <a id="importData" class="btn btn-outline-primary" role="button" title="Replace saved data with an exported file">Import Data</a>
+            <input type="file" id="importDataFile" accept=".json,application/json" hidden>
             <!-- <div>
                 <a id="printStuff" class="btn btn-primary" role="button">Print Profile</a>
             </div> -->
