@@ -300,7 +300,11 @@ function exportSavedData() {
     var blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
     var link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "d4dj-team-builder-" + new Date().toISOString().slice(0, 10) + ".json";
+    // Local date (toISOString would give the UTC date, which can be a day off)
+    var now = new Date();
+    var pad = function(n) { return String(n).padStart(2, "0"); };
+    var localDate = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+    link.download = "d4dj-team-builder-" + localDate + ".json";
     document.body.appendChild(link);
     link.click();
     link.remove();

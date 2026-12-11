@@ -1,6 +1,6 @@
 // Shared helpers for every D4DJ Tools page (Team Builder, EN Events, Parking Calculator,
 // D4DJ Birthdays, Medley Sections):
-// the top nav bar, light/dark theme, toasts and tap-friendly tooltips.
+// the top nav bar, the footer, light/dark theme, toasts and tap-friendly tooltips.
 //
 // Use: put <nav id="siteNav" data-page="team-builder"></nav> at the top of <body>,
 // followed by <script src="../common/site.js"></script>. Anything inside the <nav>
@@ -145,6 +145,48 @@ function buildSiteNav() {
     }
 }
 
+// Footer at the bottom of every page that has the nav bar.
+function buildSiteFooter() {
+    if (document.getElementById("siteFooter")) return;
+    var footer = document.createElement("footer");
+    footer.id = "siteFooter";
+    // Always dark, like the nav bar
+    footer.className = "bg-dark";
+    footer.setAttribute("data-bs-theme", "dark");
+    footer.innerHTML = '<div class="site-footer-inner">Created by Mirby</div>';
+    document.body.appendChild(footer);
+
+    // On pages shorter than the window, add space above the footer so it sits at the
+    // bottom instead of leaving a blank strip under it. Recalculated whenever the
+    // window or the page content changes size.
+    var MIN_GAP = 32;
+    var placeFooter = function() {
+        var current = parseFloat(footer.style.marginTop) || MIN_GAP;
+        var contentBottom = footer.getBoundingClientRect().top + window.scrollY - current;
+        var footerHeight = footer.getBoundingClientRect().height;
+        // Exact (not rounded) so there's no 1px strip left at the bottom
+        var gap = Math.max(MIN_GAP, window.innerHeight - contentBottom - footerHeight);
+        if (Math.abs(gap - current) > 0.1 || !footer.style.marginTop) footer.style.marginTop = gap + "px";
+    };
+    placeFooter();
+    window.addEventListener("resize", placeFooter);
+    window.addEventListener("load", placeFooter);
+    // Tabs, collapsible sections and clicks are the usual ways a page changes height
+    ["shown.bs.tab", "shown.bs.collapse", "hidden.bs.collapse"].forEach(function(name) {
+        document.addEventListener(name, placeFooter);
+    });
+    document.addEventListener("click", function() { setTimeout(placeFooter, 0); });
+    if (window.ResizeObserver) {
+        // Watch the page's content blocks rather than <body>: the body's height includes
+        // this gap, and changing what's being watched from inside the watcher can make
+        // the browser skip updates.
+        var observer = new ResizeObserver(placeFooter);
+        Array.prototype.forEach.call(document.body.children, function(el) {
+            if (el !== footer && el.tagName !== "SCRIPT") observer.observe(el);
+        });
+    }
+}
+
 // Small non-blocking message in the corner, in place of alert().
 // type: "success" | "info" | "warning" | "danger"
 function showToast(message, type, delay) {
@@ -203,5 +245,6 @@ function initTips() {
 if (document.getElementById("siteNav")) buildSiteNav();
 document.addEventListener("DOMContentLoaded", function() {
     buildSiteNav();
+    buildSiteFooter();
     initTips();
 });

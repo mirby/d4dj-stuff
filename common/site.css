@@ -117,3 +117,18 @@
         right: 6px;
     }
 }
+
+/* ---- Footer (built by site.js) ---- */
+#siteFooter {
+    margin-top: 32px;
+    padding: 16px 0;
+    color: var(--bs-secondary-color);
+    font-size: 14px; /* px so it's the same on pages with a smaller base size */
+    text-align: center;
+}
+
+#siteFooter .site-footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 12px;
+}
