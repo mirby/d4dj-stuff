@@ -48,6 +48,7 @@
           <p class="text-body-secondary" id="duration"></p>
           <dl class="row info-list mb-0">
             <dt class="col-sm-4">Status</dt><dd class="col-sm-8" id="status"></dd>
+            <dt class="col-sm-4 remaining-row d-none">Time Remaining</dt><dd class="col-sm-8 remaining-row d-none fw-semibold" id="remaining"></dd>
             <dt class="col-sm-4">Event Type</dt><dd class="col-sm-8" id="type"></dd>
             <dt class="col-sm-4">Style Bonus</dt><dd class="col-sm-8 bonus-row" id="bonus-style"></dd>
             <dt class="col-sm-4">Member Bonus</dt><dd class="col-sm-8 bonus-row" id="bonus-members"></dd>
@@ -94,7 +95,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="config.js"></script>
-  <script src="enrank.js?v=3"></script>
+  <script src="enrank.js?v=4"></script>
   <script>
     setupSearch();
     document.getElementById("back").addEventListener("click", () => {
@@ -138,6 +139,14 @@
       text("duration", `(${durationHours(event.start_time, event.end_time)} Hours)`);
       const status = eventStatus(event.start_time, event.end_time);
       document.getElementById("status").innerHTML = `<span class="badge ${status.css}">${status.label}</span>`;
+      // Time remaining, only while the event is on; hidden again once it ends
+      if (status.label === "Ongoing") {
+        const remaining = document.getElementById("remaining");
+        remaining.dataset.endsAt = event.end_time;
+        remaining.dataset.hide = ".remaining-row";
+        document.querySelectorAll(".remaining-row").forEach((x) => x.classList.remove("d-none"));
+        startCountdowns();
+      }
       const fill = (elementId, nodes) => document.getElementById(elementId).replaceChildren(...nodes);
       // Event type as a text badge, like on the event list.
       fill("type", [Object.assign(document.createElement("span"), { className: "badge text-bg-dark", textContent: event.type })]);

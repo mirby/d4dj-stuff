@@ -35,6 +35,38 @@ const eventStatus = (start, end, now = Date.now()) => {
   return { label: "Ended", css: "text-bg-secondary" };
 };
 
+// Time left until an event ends, e.g. "2d 5h 12m"; "" once it has ended.
+const timeRemaining = (end, now = Date.now()) => {
+  const minutes = Math.ceil((new Date(end).valueOf() - now) / 60000);
+  if (minutes <= 0) return "";
+  const d = Math.floor(minutes / 1440);
+  const h = Math.floor((minutes % 1440) / 60);
+  const m = minutes % 60;
+  return [d ? `${d}d` : "", d || h ? `${h}h` : "", `${m}m`].filter(Boolean).join(" ");
+};
+
+// Keep every element with data-ends-at="<end time>" showing the time left, updated
+// every 30 seconds. data-prefix is put in front ("Ends in "). When the event ends,
+// the element shows data-ended-text, or is hidden (along with data-hide, a selector).
+const startCountdowns = () => {
+  const update = () => {
+    document.querySelectorAll("[data-ends-at]").forEach((el) => {
+      const left = timeRemaining(el.dataset.endsAt);
+      if (left) {
+        el.textContent = (el.dataset.prefix || "") + left;
+      } else if (el.dataset.endedText) {
+        el.textContent = el.dataset.endedText;
+      } else {
+        el.classList.add("d-none");
+        if (el.dataset.hide) document.querySelectorAll(el.dataset.hide).forEach((x) => x.classList.add("d-none"));
+      }
+    });
+  };
+  update();
+  clearInterval(startCountdowns.timer);
+  startCountdowns.timer = setInterval(update, 30000);
+};
+
 // Bonus icons live in the d4dj-stuff GitHub Pages repo: type_<style>.png, param_<parameter>.png,
 // icon_<member first name>.png and icon_none.png.
 const ICON_BASE = "https://mirby.github.io/d4dj-stuff/icons";

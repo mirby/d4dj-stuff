@@ -28,7 +28,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="config.js"></script>
-  <script src="enrank.js?v=3"></script>
+  <script src="enrank.js?v=4"></script>
   <script>
     // Remember which list page (page number / search) was shown last, for the event page's Go Back.
     try { sessionStorage.setItem("enrankListUrl", location.href); localStorage.setItem("enrankListUrl", location.href); } catch (e) {}
@@ -77,6 +77,8 @@
               <a class="stretched-link" href="event.html?id=${event.id}">${escapeHtml(event.name)}</a>
             </h5>
             <p class="card-text small mb-2">${formatTime(event.start_time)} - ${formatTime(event.end_time)} (${durationHours(event.start_time, event.end_time)} hours)</p>
+            ${status.label === "Ongoing" ? `<p class="card-text small fw-semibold text-success mb-2 time-left"
+                data-ends-at="${escapeHtml(event.end_time)}" data-prefix="Ends in " data-ended-text="Ended">Ends in ${timeRemaining(event.end_time)}</p>` : ""}
             <span class="badge text-bg-dark">${escapeHtml(event.type)}</span>
             <span class="badge ${status.css}">${status.label}</span>
             ${members ? `<div class="member-icons mt-2">${members}</div>` : ""}
@@ -95,6 +97,7 @@
         document.getElementById("summary").textContent =
           `Showing results ${from} to ${to} of ${data.total}${search ? ` for "${search}"` : ""}`;
         document.getElementById("events").innerHTML = data.events.map(renderCard).join("");
+        startCountdowns();
         // A member with no icon file falls back to their name, like on the event page.
         document.querySelectorAll("#events .member-icon").forEach((img) =>
           img.addEventListener("error", () => img.replaceWith(Object.assign(
