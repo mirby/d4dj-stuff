@@ -373,28 +373,28 @@ var birthdays = [
     },
     {
         "name": "Tsunko",
-        "nickname": "",
+        "nickname": "Tsunpi",
         "type": "character",
         "birthday": "1/9",
         "socials":"https://x.com/tsunko_p"
     },
     {
         "name": "Raychell",
-        "nickname": "",
+        "nickname": "Lay",
         "type": "character",
         "birthday": "1/13",
         "socials":"https://x.com/Lay0113"
     },
     {
         "name": "Mizuki Nana",
-        "nickname": "",
+        "nickname": "Nana-chan",
         "type": "character",
         "birthday": "1/21",
         "socials":"https://x.com/NM_NANAPARTY"
     },
     {
         "name": "Komiya Arisa",
-        "nickname": "",
+        "nickname": "Arisha",
         "type": "character",
         "birthday": "2/5",
         "socials":"https://x.com/arisakomiya"
@@ -408,63 +408,63 @@ var birthdays = [
     },
     {
         "name": "Irie Maiko",
-        "nickname": "",
+        "nickname": "Mai-chan",
         "type": "character",
         "birthday": "2/6",
         "socials":"https://x.com/iriemaiko"
     },
     {
         "name": "Nanaki Kanon",
-        "nickname": "",
+        "nickname": "Kanon-chan",
         "type": "character",
         "birthday": "2/7",
         "socials":"https://x.com/nanakikanon"
     },
     {
         "name": "Koiwai Kotori",
-        "nickname": "",
+        "nickname": "Kokko-chan",
         "type": "character",
         "birthday": "2/15",
         "socials":"https://x.com/koiwai_kotori"
     },
     {
         "name": "Watase Yuzuki",
-        "nickname": "",
+        "nickname": "Yuzumoon",
         "type": "character",
         "birthday": "2/18",
         "socials":"https://x.com/Watase_Yuzuki"
     },
     {
         "name": "Igoma Yurie",
-        "nickname": "",
+        "nickname": "Goma-chan",
         "type": "character",
         "birthday": "2/24",
         "socials":"https://x.com/igoma_y"
     },
     {
         "name": "Koizumi Moeka",
-        "nickname": "",
+        "nickname": "Moepii",
         "type": "character",
         "birthday": "2/27",
         "socials":"https://x.com/k_moeka_"
     },
     {
         "name": "Tanda Hazuki",
-        "nickname": "",
+        "nickname": "Ha-chan",
         "type": "character",
         "birthday": "2/28",
         "socials":"https://x.com/tanda_hazuki"
     },
     {
         "name": "Yura Akari",
-        "nickname": "",
+        "nickname": "Yurarin",
         "type": "character",
         "birthday": "3/12",
         "socials":"https://x.com/yura0312akari"
     },
     {
         "name": "Umemura Hinako",
-        "nickname": "",
+        "nickname": "Hinanchu",
         "type": "character",
         "birthday": "3/13",
         "socials":"https://www.instagram.com/hinaofficial0313/"
@@ -478,105 +478,105 @@ var birthdays = [
     },
     {
         "name": "Sakurada Iroha",
-        "nickname": "",
+        "nickname": "Iro-san",
         "type": "character",
         "birthday": "3/19",
         "socials":"https://x.com/iroha_sakurada"
     },
     {
         "name": "Nishio Yuka",
-        "nickname": "",
+        "nickname": "Oyu",
         "type": "character",
         "birthday": "3/31",
         "socials":"https://x.com/240y_k"
     },
     {
         "name": "Iwata Haruki",
-        "nickname": "",
+        "nickname": "Haru-chan",
         "type": "character",
         "birthday": "4/3",
         "socials":"https://x.com/haruki_iwata"
     },
     {
         "name": "Shindo Amane",
-        "nickname": "",
+        "nickname": "Amanesu",
         "type": "character",
         "birthday": "4/20",
         "socials":"https://x.com/amane_bushi"
     },
     {
         "name": "Okada Mei",
-        "nickname": "",
+        "nickname": "Meishan",
         "type": "character",
         "birthday": "5/19",
         "socials":"https://x.com/okada_mei0519"
     },
     {
         "name": "Kurachi Reo",
-        "nickname": "",
+        "nickname": "Reochi",
         "type": "character",
         "birthday": "5/22",
         "socials":"https://x.com/kurachireo"
     },
     {
         "name": "Hirajima Natsumi",
-        "nickname": "",
+        "nickname": "Nacchan",
         "type": "character",
         "birthday": "5/28",
         "socials":"https://x.com/nacchan_h0528"
     },
     {
         "name": "Yamada Misuzu",
-        "nickname": "",
+        "nickname": "Suzumii",
         "type": "character",
         "birthday": "6/10",
         "socials":"https://x.com/misuzu_610"
     },
     {
         "name": "Tsumugi Risa",
-        "nickname": "",
+        "nickname": "Tsumutsumu",
         "type": "character",
         "birthday": "7/5",
         "socials":"https://x.com/risa_tsumugi"
     },
     {
         "name": "Aisaka Yuuka",
-        "nickname": "",
+        "nickname": "Aisaka-kun",
         "type": "character",
         "birthday": "9/5",
         "socials":"https://x.com/yuuka_aisaka"
     },
     {
         "name": "Sumi Tomomi Jiena",
-        "nickname": "",
+        "nickname": "Jiena, Jiettan",
         "type": "character",
         "birthday": "9/5",
         "socials":"https://x.com/jiena_gaim"
     },
     {
         "name": "Fukagawa Ruka",
-        "nickname": "",
+        "nickname": "Rukarun",
         "type": "character",
         "birthday": "9/6",
         "socials":"https://x.com/Ruka_Fukagawa96"
     },
     {
         "name": "Takagi Miyu",
-        "nickname": "",
+        "nickname": "Myuu",
         "type": "character",
         "birthday": "9/8",
         "socials":"https://x.com/Yukgaejang98"
     },
     {
         "name": "Takahashi Karin",
-        "nickname": "",
+        "nickname": "Karirin",
         "type": "character",
         "birthday": "9/9",
         "socials":"https://x.com/karin_takahashi"
     },
     {
         "name": "Aizawa Saya",
-        "nickname": "",
+        "nickname": "Saa-chan",
         "type": "character",
         "birthday": "9/9",
         "socials":"https://x.com/_saya_aizawa"
@@ -590,21 +590,21 @@ var birthdays = [
     },
     {
         "name": "Kagami Karin",
-        "nickname": "",
+        "nickname": "Kagamin",
         "type": "character",
         "birthday": "9/19",
         "socials":"https://x.com/kagami_karin"
     },
     {
         "name": "Negishi Ai",
-        "nickname": "",
+        "nickname": "Aipon",
         "type": "character",
         "birthday": "9/27",
         "socials":"https://x.com/negishiai"
     },
     {
         "name": "Kato Rihona",
-        "nickname": "",
+        "nickname": "Rihonyan",
         "type": "character",
         "birthday": "10/3",
         "socials":"https://x.com/rihonyan103"
@@ -625,7 +625,7 @@ var birthdays = [
     },
     {
         "name": "Mimura Haruka",
-        "nickname": "",
+        "nickname": "Chinharu",
         "type": "character",
         "birthday": "10/27",
         "socials":"https://x.com/mimuharu_1027"
@@ -639,35 +639,35 @@ var birthdays = [
     },
     {
         "name": "Momono Haruna",
-        "nickname": "",
+        "nickname": "Momoharu",
         "type": "character",
         "birthday": "11/25",
         "socials":"https://x.com/mom0no"
     },
     {
         "name": "Tenma Yuuki",
-        "nickname": "",
+        "nickname": "Yūki-chan",
         "type": "character",
         "birthday": "12/7",
         "socials":"https://x.com/TemmaYuuki"
     },
     {
         "name": "Sekine Akira",
-        "nickname": "",
+        "nickname": "Akirarin, Akiran",
         "type": "character",
         "birthday": "12/16",
         "socials":"https://x.com/aki_lucky1216"
     },
     {
         "name": "Sato Hinata",
-        "nickname": "",
+        "nickname": "Hii-chan",
         "type": "character",
         "birthday": "12/23",
         "socials":"https://x.com/satohina1223"
     },
     {
         "name": "Aimi",
-        "nickname": "",
+        "nickname": "Aimin",
         "type": "character",
         "birthday": "12/25",
         "socials":"https://x.com/aimi_sound"
