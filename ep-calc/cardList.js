@@ -23329,6 +23329,66 @@ var cards = {
         "icon": "card_icon_070230024_1.9f77af5d",
         "passive": "Groovy Bonus 14-44%",
         "eventId": 0
+    },
+    "1554": {
+        "id": 1554,
+        "character": "Tsubaki",
+        "cardname": "聖夜、勇気を出して",
+        "unit": "Rondo",
+        "type": "Elegant",
+        "rarity": 4,
+        "heart": 23687,
+        "technical": 17221,
+        "physical": 18298,
+        "skill": .5,
+        "icon": "card_icon_070510025_1.2e181575",
+        "passive": "Groovy Bonus 12.5-42.5%",
+        "eventId": 229
+    },
+    "1555": {
+        "id": 1555,
+        "character": "Aoi",
+        "cardname": "聖夜、顔を寄せて",
+        "unit": "Rondo",
+        "type": "Elegant",
+        "rarity": 4,
+        "heart": 24010,
+        "technical": 18417,
+        "physical": 16810,
+        "skill": .5,
+        "icon": "card_icon_070540021_1.ef6af03a",
+        "passive": "Tap Healing 3%",
+        "eventId": 229
+    },
+    "1556": {
+        "id": 1556,
+        "character": "Kurumi",
+        "cardname": "いたずらサンタ登場！",
+        "unit": "LyriLily",
+        "type": "Elegant",
+        "rarity": 4,
+        "heart": 25137,
+        "technical": 17226,
+        "physical": 16853,
+        "skill": .5,
+        "icon": "card_icon_070630021_1.06830eb7",
+        "passive": "Manual Up 3-11.5%",
+        "eventId": 229
+    },
+    "1557": {
+        "id": 1557,
+        "character": "Miiko",
+        "cardname": "スリル満点！シュークリーム",
+        "unit": "LyriLily",
+        "type": "Elegant",
+        "rarity": 4,
+        "heart": 25130,
+        "technical": 18508,
+        "physical": 15584,
+        "skill": .5,
+        "icon": "card_icon_070640023_1.44825bee",
+        "passive": "Combo Boost 4.5-8.5%",
+        "eventId": 229
     }
 }
 

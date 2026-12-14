@@ -2630,6 +2630,17 @@ var eventList = {
         "comboBonus":true,
         "addition":""
     },
+    "229": {
+        "id":229,
+        "name":"Holy Night RONDO ～Lyrical Santa's Gift～",
+        "characters":"Tsubaki,Aoi,Kurumi,Miiko",
+        "type":"Poker",
+        "style":"Elegant",
+        "parameter":"Heart",
+        "bonus":true,
+        "comboBonus":true,
+        "addition":""
+    },
 }
 
 /*
