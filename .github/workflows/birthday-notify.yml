@@ -1,9 +1,10 @@
 name: Birthday notification
 
+# Manual runs only. The daily run is a cron job on the VM at 03:00 UTC (12:00 JST), because
+# GitHub starts scheduled workflows late, sometimes by hours. See tools/BIRTHDAY-NOTIFY.md.
+# Running this sends tomorrow's (JST) birthdays right away, so only use it to test or to resend.
 on:
-  schedule:
-    - cron: "0 15 * * *"   # 15:00 UTC = 00:00 JST, i.e. 24h before the JST birthday starts
-  workflow_dispatch:        # lets you run it manually to test
+  workflow_dispatch:
 
 jobs:
   notify:
@@ -12,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - run: node tools/notify-birthdays.js
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

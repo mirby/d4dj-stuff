@@ -1,5 +1,6 @@
-// Sends a Discord webhook message listing birthdays that start in 24 hours (JST).
-// Run once per day at 00:00 JST (15:00 UTC). Needs Node 18+.
+// Sends a Discord webhook message listing birthdays that start at the next JST midnight.
+// Runs once a day at 12:00 JST (03:00 UTC), 12 hours before that midnight, from a cron job
+// on the VM (see BIRTHDAY-NOTIFY.md). Needs Node 18+.
 //
 // Usage:
 //   DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/... node notify-birthdays.js
@@ -25,7 +26,7 @@ function jstToday() {
   return s.split("-").map(Number);
 }
 
-// The JST calendar date that begins 24 hours from now (i.e. "tomorrow" in JST)
+// Tomorrow's JST date, i.e. the date that starts at the next JST midnight
 function targetDate() {
   if (process.env.TEST_DATE) {
     const [y, m, d] = process.env.TEST_DATE.split("-").map(Number);
