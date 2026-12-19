@@ -23333,7 +23333,7 @@ var cards = {
     "1554": {
         "id": 1554,
         "character": "Tsubaki",
-        "cardname": "聖夜、勇気を出して",
+        "cardname": "Holy Night, Finding Courage",
         "unit": "Rondo",
         "type": "Elegant",
         "rarity": 4,
@@ -23348,7 +23348,7 @@ var cards = {
     "1555": {
         "id": 1555,
         "character": "Aoi",
-        "cardname": "聖夜、顔を寄せて",
+        "cardname": "Holy Night, Cheek to Cheek",
         "unit": "Rondo",
         "type": "Elegant",
         "rarity": 4,
@@ -23363,7 +23363,7 @@ var cards = {
     "1556": {
         "id": 1556,
         "character": "Kurumi",
-        "cardname": "いたずらサンタ登場！",
+        "cardname": "Here Comes Prankster Santa!",
         "unit": "LyriLily",
         "type": "Elegant",
         "rarity": 4,
@@ -23378,7 +23378,7 @@ var cards = {
     "1557": {
         "id": 1557,
         "character": "Miiko",
-        "cardname": "スリル満点！シュークリーム",
+        "cardname": "Thrills Galore! Cream Puffs",
         "unit": "LyriLily",
         "type": "Elegant",
         "rarity": 4,
