@@ -2641,6 +2641,17 @@ var eventList = {
         "comboBonus":true,
         "addition":""
     },
+    "230": {
+        "id":230,
+        "name":"Immutable Holy Night",
+        "characters":"Saki,Ibuki,Towa,Noa",
+        "type":"Bingo",
+        "style":"Party",
+        "parameter":"Physical",
+        "bonus":true,
+        "comboBonus":true,
+        "addition":""
+    },
 }
 
 /*
