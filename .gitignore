@@ -2,3 +2,8 @@
 
 # EN Rank import API key (tools/enrank-import)
 .enrank-api-key
+
+# Asset updater logs, and the version checker's account files (never commit these)
+/tools/update-assets/logs/
+config_jp.msgpack
+config_en.msgpack
