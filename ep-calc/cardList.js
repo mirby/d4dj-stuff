@@ -10754,7 +10754,7 @@ var cards = {
         "skill": 0.3,
         "icon": "card_icon_030930001_1.f9d99423",
         "passive": "Manual Up 1.5-3.5%",
-        "eventId": 0
+        "eventId": 231
     },
     "715": {
         "id": 715,
@@ -10769,7 +10769,7 @@ var cards = {
         "skill": 0.3,
         "icon": "card_icon_030940001_1.9dbc6fa2",
         "passive": "Life Boost 1-2.5%",
-        "eventId": 0
+        "eventId": 231
     },
     "716": {
         "id": 716,
@@ -10784,7 +10784,7 @@ var cards = {
         "skill": 0.5,
         "icon": "card_icon_040920003_1.5aa261b5",
         "passive": "Groovy Bonus 10-30%",
-        "eventId": 0
+        "eventId": 231
     },
     "717": {
         "id": 717,
@@ -10799,7 +10799,7 @@ var cards = {
         "skill": 0.5,
         "icon": "card_icon_040910003_1.e21adb2d",
         "passive": "Groovy Solo 20-60%",
-        "eventId": 0
+        "eventId": 231
     },
     "718": {
         "id": 718,
@@ -23464,6 +23464,51 @@ var cards = {
         "icon": "card_icon_070340022_1.b2faf944",
         "passive": "Manual Up 3-11.5%",
         "eventId": 230
+    },
+    "1563": {
+        "id": 1563,
+        "character": "Bell",
+        "cardname": "Birthday -Glimmer-",
+        "unit": "Doggo",
+        "type": "Street",
+        "rarity": 4,
+        "heart": 19765,
+        "technical": 21560,
+        "physical": 20266,
+        "skill": .45,
+        "icon": "card_icon_071020001_1.2dc932a0",
+        "passive": "Groovy Bonus 14-44%",
+        "eventId": 0
+    },
+    "1564": {
+        "id": 1564,
+        "character": "Neo",
+        "cardname": "Angel's Goodnight",
+        "unit": "Abyssmare",
+        "type": "Party",
+        "rarity": 4,
+        "heart": 24863,
+        "technical": 14707,
+        "physical": 16546,
+        "skill": .5,
+        "icon": "card_icon_070910014_1.4a6c533e",
+        "passive": "Life Boost 2.5-8.75%",
+        "eventId": 231
+    },
+    "1565": {
+        "id": 1565,
+        "character": "Sophia",
+        "cardname": "Angel's Gaze",
+        "unit": "Abyssmare",
+        "type": "Party",
+        "rarity": 4,
+        "heart": 23743,
+        "technical": 18086,
+        "physical": 14948,
+        "skill": .5,
+        "icon": "card_icon_070920016_1.e6b445e6",
+        "passive": "Auto Boost 2.5-9.5%",
+        "eventId": 231
     }
 }
 

@@ -255,6 +255,7 @@ function getCardSet(type) {
         "197":["Chick Chick love♡","Catch a Fire","Make Some Noise","Prayer","Sweet Illusion","Distortion"],
         "209":["Radiant Stage","Thunderous Solo Stage!","#Rainy Field","Clouds That Remind Me of You"],
         "221":["Bloodsmoke Lily","Magnanimous Lily","Solitary Lily","Hardworking Lily","Storm Lily"],
+        "231":["Angel's Goodnight","Angel's Gaze","Love can cure anything","Unsung Hero","Failure teaches success","Practice makes perfect"]
     };
 
     if (type === "medley") {
@@ -2648,6 +2649,17 @@ var eventList = {
         "type":"Bingo",
         "style":"Party",
         "parameter":"Physical",
+        "bonus":true,
+        "comboBonus":true,
+        "addition":""
+    },
+    "231": {
+        "id":231,
+        "name":"Revival: Transmitted Heat, The Heart at 100.4°F ～Unchanging Warmth～",
+        "characters":"Neo,Sophia,Weronika,Elsie",
+        "type":"Raid",
+        "style":"None",
+        "parameter":"None",
         "bonus":true,
         "comboBonus":true,
         "addition":""
