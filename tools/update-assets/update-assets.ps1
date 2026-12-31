@@ -2,13 +2,13 @@
 First brings the assets repo (miyu-data) up to date with GitHub, so updates someone
 else already pushed aren't repeated (see miyu-bot DEPLOY.md, "Publishing").
 Then checks each server for a new asset version and, if there is one, runs the asset
-updater, commits <server>\ and docs\ to the assets repo, then copies new event
-art into d4dj-images with tools\copy-event-art.mjs. After any commit it also runs
-copyToDrive.py from generateMusicList, if the G: drive exists.
+updater, commits <server>\ and docs\ to the assets repo and pushes it, then copies new event
+art into d4dj-images with tools\copy-event-art.mjs, and commits and pushes that art there.
+After any commit it also runs copyToDrive.py from generateMusicList, if the G: drive exists.
 
   .\update-assets.ps1                 # check jp and en
   .\update-assets.ps1 -Servers jp     # one server
-  .\update-assets.ps1 -Push           # also push assets after committing
+  .\update-assets.ps1 -NoPush         # push nothing; event art is copied but not committed
   .\update-assets.ps1 -Force          # run even if the hash is already committed
   .\update-assets.ps1 -Bucket ''      # skip the S3 uploads (card animations, docs\ sync)
 
@@ -16,6 +16,9 @@ Before committing, it uploads to S3 as in miyu-bot DEPLOY.md: Gradle renders and
 card animations (-PcardArtBucket), then docs\ is synced to the bucket root after a dry run
 confirms every upload is under music_jacket/ or ondemand/. If either upload fails, nothing is
 committed, and the next run redoes that server.
+
+Pushes are never forced. A push that failed is retried by the next run. Only commits this script
+made are pushed: if a repo also has other unpushed commits, it warns and leaves the push to you.
 
 Exit code 0 = nothing failed (updated or already current), 1 = something failed.
 Logs go to logs\update-assets-<date>.log next to this script (ignored by Git).
@@ -25,7 +28,7 @@ Expects miyu-next, miyu-bot, d4dj-utils and d4dj-version-checker beside the d4dj
 #>
 param(
     [string[]]$Servers = @('jp', 'en'),
-    [switch]$Push,
+    [switch]$NoPush,
     [switch]$Force,
     # Folder holding all the checkouts. Defaults to the one that contains d4dj-stuff.
     [string]$BaseDir = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..')),
@@ -105,16 +108,17 @@ function Get-LatestHash([string]$server) {
     $m.Matches[0].Groups[1].Value
 }
 
-# Runs git in assets\ and returns its standard output. When this script's output is redirected
+# Runs git in the folder given first and returns its standard output. When this script's output is redirected
 # (a pipe, a log file, Task Scheduler), Windows PowerShell turns git's stderr warnings, such as
 # "LF will be replaced by CRLF", into errors that 'Stop' treats as fatal. So stderr is kept apart
 # and only logged when git fails; callers check $LASTEXITCODE.
-function Invoke-Git {
-    $command = $args[0]
+function Invoke-GitIn {
+    $dir, $gitArgs = $args
+    $command = $gitArgs[0]
     $prevEap = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
-        $all = & git.exe -C $assets @args 2>&1
+        $all = & git.exe -C $dir @gitArgs 2>&1
         $code = $LASTEXITCODE
     } finally { $ErrorActionPreference = $prevEap }
     if ($code -ne 0) {
@@ -123,6 +127,69 @@ function Invoke-Git {
     }
     $all | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] } | ForEach-Object { "$_" }
     $global:LASTEXITCODE = $code
+}
+function Invoke-Git { Invoke-GitIn $assets @args }
+
+# Titles of the commits this script makes in each repo.
+$assetsTitle = '^[0-9a-f]{40} (jp|en)$'
+$artTitle = '^new (jp|en) event art: '
+
+# Pushes unpushed commits, but only if this script made all of them ($title matches), so that
+# work committed by hand isn't published without being asked for.
+function Push-Repo([string]$name, [string]$dir, [string]$branch, [string]$title) {
+    $titles = @(Invoke-GitIn $dir log --format=%s "origin/$branch..HEAD")
+    if ($LASTEXITCODE -ne 0) { throw "couldn't list unpushed commits in $name" }
+    if ($titles.Count -eq 0) { return }
+    $others = @($titles | Where-Object { $_ -notmatch $title })
+    if ($others) {
+        $script:warnings++
+        Write-Log "WARNING: $name not pushed: it has unpushed commits this script didn't make, e.g. '$($others[0])'. Push it by hand."
+        return
+    }
+    Invoke-GitIn $dir push --quiet origin "HEAD:$branch"
+    if ($LASTEXITCODE -ne 0) { throw "git push of $name failed; the next run retries it" }
+    Write-Log "Pushed $($titles.Count) commit(s) to $name."
+}
+
+# Brings d4dj-images up to date with GitHub. Git refuses the pull if it would overwrite local edits.
+function Sync-Images {
+    $branch = Invoke-GitIn $ImagesDir branch --show-current
+    if ($branch -ne 'main') { throw "d4dj-images is on '$branch', not main" }
+    Invoke-GitIn $ImagesDir fetch --quiet origin main
+    if ($LASTEXITCODE -ne 0) { throw "git fetch in d4dj-images failed" }
+    $behind = [int](Invoke-GitIn $ImagesDir rev-list --count HEAD..origin/main)
+    if ($behind -eq 0) { return }
+    Invoke-GitIn $ImagesDir pull --quiet --ff-only origin main
+    if ($LASTEXITCODE -ne 0) { throw "d4dj-images is $behind commits behind origin and can't be fast-forwarded; sort it out by hand" }
+    Write-Log "Pulled $behind new commits into d4dj-images."
+}
+
+# Copies new event art into d4dj-images, then commits and pushes only that art; anything else
+# changed or staged there is left alone.
+function Publish-EventArt([string]$server) {
+    if (-not $NoPush) { Sync-Images }
+    $code = Invoke-Logged "[$server] copy-event-art: " $ImagesDir {
+        & node tools\copy-event-art.mjs --server $server --source $assets
+    }
+    if ($code -ne 0) { throw "copy-event-art exited with $code" }
+    if ($NoPush) { return }
+
+    $art = @(Invoke-GitIn $ImagesDir status --porcelain --untracked-files=all '--' "events/$server" | ForEach-Object {
+        if ($_ -match "^(?:\?\?|[AM ][M ]) (events/$server/(\d+)/(?:banner_event\.png|title_logo\.png|background\.jpg))$") {
+            [pscustomobject]@{ Path = $Matches[1]; Id = [int]$Matches[2] }
+        }
+    })
+    if ($LASTEXITCODE -ne 0) { throw "git status in d4dj-images failed" }
+    if ($art) {
+        $paths = @($art.Path)
+        $ids = ($art.Id | Sort-Object -Unique) -join ', '
+        Invoke-GitIn $ImagesDir add '--' @paths
+        if ($LASTEXITCODE -ne 0) { throw "git add in d4dj-images failed" }
+        Invoke-GitIn $ImagesDir commit --quiet -m "new $server event art: $ids" '--' @paths
+        if ($LASTEXITCODE -ne 0) { throw "git commit in d4dj-images failed" }
+        Write-Log "[$server] committed $($paths.Count) event art files to d4dj-images (events $ids)."
+    }
+    Push-Repo 'd4dj-images' $ImagesDir 'main' $artTitle
 }
 
 # Brings assets (miyu-data) up to date with GitHub before checking hashes, so an update someone
@@ -222,13 +289,35 @@ if (-not $mutex.WaitOne(0)) {
     exit 0
 }
 
+$failed = $false
+$warnings = 0
 try { Sync-Assets } catch {
     Write-Log "FAILED to sync assets with GitHub: $_"
     exit 1
 }
 
-$failed = $false
-$warnings = 0
+# Event art is optional: skipped on computers without the d4dj-images checkout or Node.
+$artSkipped = $null
+if (-not (Test-Path (Join-Path $ImagesDir 'tools\copy-event-art.mjs'))) {
+    $artSkipped = "$ImagesDir\tools\copy-event-art.mjs not found"
+} elseif (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+    $artSkipped = 'node not found'
+}
+
+# Retry pushes that an earlier run couldn't finish.
+if (-not $NoPush) {
+    try { Push-Repo 'assets' $assets 'master' $assetsTitle } catch {
+        $failed = $true
+        Write-Log "FAILED: $_"
+    }
+    if (-not $artSkipped) {
+        try { Sync-Images; Push-Repo 'd4dj-images' $ImagesDir 'main' $artTitle } catch {
+            $failed = $true
+            Write-Log "FAILED: $_"
+        }
+    }
+}
+
 $committed = @()
 foreach ($server in $Servers) {
     try {
@@ -276,24 +365,16 @@ foreach ($server in $Servers) {
         Write-Log "[$server] committed '$latest $server'."
         $committed += $server
 
-        if ($Push) {
-            Invoke-Git push --quiet
-            if ($LASTEXITCODE -ne 0) { throw "git push failed" }
-            Write-Log "[$server] pushed."
+        # A failed push doesn't stop the event art, which only needs the local files.
+        if (-not $NoPush) {
+            try { Push-Repo 'assets' $assets 'master' $assetsTitle } catch {
+                $failed = $true
+                Write-Log "[$server] FAILED: $_"
+            }
         }
 
-        # Copy new event art into d4dj-images (copies only; nothing is committed there).
-        # Optional: skipped on computers without that checkout or Node.
-        if (-not (Test-Path (Join-Path $ImagesDir 'tools\copy-event-art.mjs'))) {
-            Write-Log "[$server] $ImagesDir\tools\copy-event-art.mjs not found; skipping event art."
-        } elseif (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-            Write-Log "[$server] node not found; skipping event art."
-        } else {
-            $code = Invoke-Logged "[$server] copy-event-art: " $ImagesDir {
-                & node tools\copy-event-art.mjs --server $server --source $assets
-            }
-            if ($code -ne 0) { throw "copy-event-art exited with $code" }
-        }
+        if ($artSkipped) { Write-Log "[$server] $artSkipped; skipping event art." }
+        else { Publish-EventArt $server }
     } catch {
         $failed = $true
         Write-Log "[$server] FAILED: $_"

@@ -1,11 +1,12 @@
 # update-assets
 
 Checks for new JP and EN asset versions, runs the miyu-next updater, uploads new
-images and card animations to S3, and commits the result to the assets repo.
+images and card animations to S3, then commits and pushes the result to the assets
+repo. New event art is also committed and pushed to `d4dj-images`.
 Windows only. The comment at the top of `update-assets.ps1` lists every option.
 
 ```powershell
-.\update-assets.ps1 -Push
+.\update-assets.ps1
 ```
 
 ## Setting up a computer
@@ -37,6 +38,7 @@ Git ignores.
 
 ## Using more than one computer
 
-Run with `-Push`, or push before switching computers. The script pulls first, but it
-can't see commits that were never pushed. It would then repeat the same update, and
-the two copies would need a manual rebase.
+The script pulls first and pushes when done, so either computer can run it. If you use
+`-NoPush` or a push fails, push before switching computers (or run the script again).
+Otherwise the other computer repeats the same update, and the two copies need a manual
+rebase.
